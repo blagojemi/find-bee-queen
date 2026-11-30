@@ -32,21 +32,19 @@ project CLAUDE.md ("Debug logs from the phone").
 | File | In git | What |
 |---|---|---|
 | `.env` | yes | generic defaults, no machine-specific values |
+| `.env.example` | yes | template for `.env.local` |
 | `.env.local` | **no** (git-ignored) | this machine's values: build server, user, paths |
 
 Environment variables already set in the shell win over both, e.g.
-`FQ_SSH_PORT=2211 ./install_apk.sh`. Not needed for a local build (APK built on the same
+`FQ_SSH_PORT=2222 ./install_apk.sh`. Not needed for a local build (APK built on the same
 machine the phone is plugged into).
 
-When the APK is built on another machine, create `.env.local` next to the scripts:
+When the APK is built on another machine, create `.env.local` from the template:
 
 ```bash
-cat > .env.local <<'X'
-FQ_SERVER=user@build-host
-FQ_SSH_PORT=22
-FQ_REPO=/absolute/path/of/find-bee-queen/on/build-host
-X
+cp .env.example .env.local
 chmod 600 .env.local
+nano .env.local      # set FQ_SERVER, FQ_SSH_PORT, FQ_REPO
 ```
 
 Then `install_apk.sh` fetches the APK over ssh (checksum-verified) before installing, and
