@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.TextButton
 import lab.mgb.findqueen.camera.CameraResolution
@@ -133,7 +131,6 @@ fun ScanScreen() {
     // Debug logging is opt-in (checkbox under Start) and remembered between app starts.
     var debugEnabled by remember { mutableStateOf(DebugLog.isEnabled(context)) }
     var resolution by remember { mutableStateOf(DebugLog.cameraResolution(context)) }
-    var menuOpen by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
 
     // ToneGenerator can fail on some devices; then live mode just runs without sound.
@@ -280,29 +277,24 @@ fun ScanScreen() {
                     },
                     modifier = Modifier.weight(1f).height(64.dp),
                 ) {
-                    Text(if (running) "Stop" else "Start", style = MaterialTheme.typography.titleLarge)
+                    // With the settings this run uses (or will use), e.g. "Start (highest, debug)".
+                    val settings = resolution.label.lowercase() + if (debugEnabled) ", debug" else ""
+                    Text(
+                        "${if (running) "Stop" else "Start"} ($settings)",
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                    )
                 }
-                // "⋯" menu next to Start: Settings (Debug, camera resolution). Locked while
-                // running: both take effect at the next Start.
-                Box {
-                    Button(
-                        onClick = { menuOpen = true },
-                        enabled = !running,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.DarkGray, contentColor = Color.White),
-                        contentPadding = PaddingValues(0.dp),
-                        modifier = Modifier.size(64.dp),
-                    ) {
-                        Text("⋯", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text("Settings…", style = MaterialTheme.typography.titleMedium) },
-                            onClick = {
-                                menuOpen = false
-                                settingsOpen = true
-                            },
-                        )
-                    }
+                // "⋯" next to Start opens Settings (Debug, camera resolution) directly. Locked
+                // while running: both take effect at the next Start.
+                Button(
+                    onClick = { settingsOpen = true },
+                    enabled = !running,
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.DarkGray, contentColor = Color.White),
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.size(64.dp),
+                ) {
+                    Text("⋯", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 }
             }
         }

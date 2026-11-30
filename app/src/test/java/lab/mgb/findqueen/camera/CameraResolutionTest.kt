@@ -12,8 +12,8 @@ class CameraResolutionTest {
 
     @Test
     fun `missing or unknown values fall back to the default`() {
-        assertEquals(CameraResolution.HIGH, CameraResolution.fromKey(null))
-        assertEquals(CameraResolution.HIGH, CameraResolution.fromKey("ULTRA"))
+        assertEquals(CameraResolution.HIGHEST, CameraResolution.fromKey(null))
+        assertEquals(CameraResolution.HIGHEST, CameraResolution.fromKey("ULTRA"))
     }
 
     @Test

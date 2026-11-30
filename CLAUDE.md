@@ -43,7 +43,7 @@ Pressing Start runs a staged pipeline on a single frame:
 3. **Queen analysis** — *built 2026-11-28, first phone test pending.* In the live
    loop, when step 2 says BEES or UNSURE (far views of full frames often score only
    unsure), `detection/QueenDetector` runs the YOLO model on the analysis frame
-   (~1280×960, letterboxed into the model's square input) and `ui/DetectionOverlay`
+   (the chosen camera resolution, letterboxed into the model's square input) and `ui/DetectionOverlay`
    draws the queen boxes over the live stream. Plain TFLite `Interpreter`, output
    decoded and NMS'd in `detection/YoloDecoder.kt` (unit-tested); input size/layout
    read from the model, so a model of another size drops in; 4 threads.
@@ -57,7 +57,7 @@ Pressing Start runs a staged pipeline on a single frame:
    (two buzzes, at most every 3 s); the **beep** is only for bees found (scanning).
 
 **Live mode (user decision 2026-10-15):** the camera is off (black screen)
-until Start; Stop turns it off again. Start binds `camera/BeeAnalyzer.kt` to CameraX `ImageAnalysis` (~960×1280 frames since
+until Start; Stop turns it off again. Start binds `camera/BeeAnalyzer.kt` to CameraX `ImageAnalysis` (Settings → camera resolution, default 1920×1440 since 2026-11-30; ~960×1280 frames since
 2026-11-28, so the queen is ~40–60 px; was 480×640; keep-only-latest), which runs steps 1–3 on every frame the phone can keep up
 with. A thick border around the stream shows the latest result: green bees / red no
 bees / amber not sure / grey unusable frame. Only bees get a badge,
@@ -109,10 +109,12 @@ ship logs back to `debug/find-queen-logs/` here (git-ignored). This repo is **pu
 keep personal setup (hosts, users, paths) out of committed files; it goes in the
 git-ignored `tools/phone/.env` (template `.env.example`).
 Logging is **opt-in** (user decision 2026-10-16): a **Debug** checkbox, since 2026-11-30 in the
-**⋯ menu next to Start → Settings** dialog (off by default, remembered in SharedPreferences;
-the menu is locked while running). The same dialog sets the **camera resolution** of the
-analysis frames: Low 640×480 / Medium 960×720 / High 1280×960 (default) / Highest 1920×1440
-(`camera/CameraResolution.kt`; logged as `camera_resolution` in session.txt). Unchecked, nothing below is written: no logcat lines, no files, no
+**Settings** dialog opened by the **⋯ button next to Start** (off by default, remembered in
+SharedPreferences; the button is locked while running). The same dialog sets the **camera resolution** of the
+analysis frames: Low 640×480 / Medium 960×720 / High 1280×960 / Highest 1920×1440 (default,
+user decision 2026-11-30; the last choice is remembered) (`camera/CameraResolution.kt`; logged
+as `camera_resolution` in session.txt). The Start/Stop button shows the current choice
+in its label, e.g. "Start (highest, debug)". Unchecked, nothing below is written: no logcat lines, no files, no
 crash file. The user must tick Debug before a test run whose logs are wanted.
 - **Logcat (stdout), tag `FindQueen`** (`debug/DebugLog.kt`): `SESSION,<id>,k=v`
   (phone, Android, app version, thresholds), `HEADER,<id>,<csv header>`,
@@ -179,6 +181,10 @@ look-alikes' are clearly **rounded**; at 960 px input that tip is only a few pix
 Ideas, not started: crop classifier (queen / not queen) on full-resolution crops of each
 candidate, trained on labelled queens + detector boxes elsewhere on labelled frames
 (`tools/queen_detector/mine_candidates.py`, written, not run); drone class; own Carnica footage.
+Second run the same day (video playing, camera Highest → 1200×1600 on the N10, queen check
+still ~900 ms): the queen was on screen ~16–25 s; the one confirmed box (19 s) was on the
+**wrong place** (user), the near-queen boxes at 23–25 s (41–51 %) were not confirmed. The
+debug log doesn't record box positions, so misses can't be checked from the log alone.
 
 **Status 2026-10-19:** first queen detector v1 (YOLOv8n, 416 px, `tools/queen_detector/`,
 web data from Roboflow, see its README). On unseen web close-ups: queen recall 0.81,
