@@ -30,3 +30,6 @@ __pycache__/
 debug/*
 /runs/
 /weights/
+
+# per-machine settings (hosts, users, paths): never in this public repo
+.env

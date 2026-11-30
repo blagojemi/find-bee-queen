@@ -96,10 +96,12 @@ To do when optimising:
   stays.
 
 ## Debug logs from the phone
-The user tests the APK on the phone away from this server (no USB/adb here). A
-script on the user's other computer (written by another Claude) collects logs
-over adb and ships them to `debug/find-queen-logs/` here (git-ignored). The laptop scripts
-`collect_logs.sh` / `install_apk.sh` live only in `debug/`, never commit them.
+The user tests the APK on the phone away from this server (no USB/adb here). The
+generic helpers `tools/phone/install_apk.sh` / `collect_logs.sh` (README there) run on
+the computer the phone is plugged into: they fetch the APK from this server over ssh and
+ship logs back to `debug/find-queen-logs/` here (git-ignored). This repo is **public**:
+keep personal setup (hosts, users, paths) out of committed files; it goes in the
+git-ignored `tools/phone/.env` (template `.env.example`).
 Logging is **opt-in** (user decision 2026-10-16): a **Debug** checkbox under
 Start/Stop (off by default, remembered in SharedPreferences, locked while
 running). Unchecked, nothing below is written: no logcat lines, no files, no
