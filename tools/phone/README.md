@@ -27,6 +27,18 @@ In the app tick **Debug** before pressing Start, then after the test:
 The archive lands in `~/Downloads/find-queen-logs/`. Columns are described in the
 project CLAUDE.md ("Debug logs from the phone").
 
+## Share the phone with the build machine
+
+```bash
+./adb_tunnel.sh      # keep it running; Ctrl-C closes it
+```
+
+Forwards this computer's adb to `localhost:5038` on `FQ_SERVER` over ssh, so adb there
+reaches the phone: `ADB_SERVER_SOCKET=tcp:localhost:5038 adb devices`. While it is open,
+anyone logged in there has full adb access to the phone; open it only while testing.
+Keep adb versions on both sides the same (`adb version`), or the newer client may restart
+this computer's adb server.
+
 ## Settings: `.env`
 
 Only needed when the APK is built on another machine than the one the phone is plugged into.

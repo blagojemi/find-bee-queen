@@ -7,7 +7,7 @@
 # accepted, values must not contain $( ), backticks or ;, and every value is checked below.
 # shellcheck shell=bash
 
-FQ_KEYS=(FQ_SERVER FQ_SSH_PORT FQ_REPO FQ_LOCAL_DIR FQ_LOG_ROOT FQ_REMOTE_LOG_DIR)
+FQ_KEYS=(FQ_SERVER FQ_SSH_PORT FQ_REPO FQ_LOCAL_DIR FQ_LOG_ROOT FQ_REMOTE_LOG_DIR FQ_ADB_REMOTE_PORT)
 
 _fq_die() { echo "ERROR: $*" >&2; exit 1; }
 _fq_warn() { echo "WARNING: $*" >&2; }
@@ -56,8 +56,11 @@ _fq_check() {
     [[ "$FQ_SERVER" == -* ]] && _fq_die "FQ_SERVER must not start with '-'"
     [[ -n "${FQ_REPO:-}" ]] || _fq_die "FQ_SERVER is set, so FQ_REPO (repo path on that machine) is needed too"
   fi
-  [[ "${FQ_SSH_PORT:-22}" =~ ^[0-9]+$ ]] && (( 10#$FQ_SSH_PORT >= 1 && 10#$FQ_SSH_PORT <= 65535 )) \
-    || _fq_die "FQ_SSH_PORT must be a number 1-65535, got: '$FQ_SSH_PORT'"
+  local p
+  for p in FQ_SSH_PORT FQ_ADB_REMOTE_PORT; do
+    [[ "${!p}" =~ ^[0-9]+$ ]] && (( 10#${!p} >= 1 && 10#${!p} <= 65535 )) \
+      || _fq_die "$p must be a number 1-65535, got: '${!p}'"
+  done
   local k
   for k in FQ_REPO FQ_LOCAL_DIR FQ_LOG_ROOT FQ_REMOTE_LOG_DIR; do
     [[ -z "${!k:-}" || "${!k}" == /* ]] || _fq_die "$k must be an absolute path, got: '${!k}'"
@@ -80,6 +83,7 @@ fi
 
 FQ_SERVER="${FQ_SERVER:-}"
 FQ_SSH_PORT="${FQ_SSH_PORT:-22}"
+FQ_ADB_REMOTE_PORT="${FQ_ADB_REMOTE_PORT:-5038}"
 FQ_LOCAL_DIR="${FQ_LOCAL_DIR:-$HOME/Downloads/find-queen-apk}"
 FQ_LOG_ROOT="${FQ_LOG_ROOT:-$HOME/Downloads/find-queen-logs}"
 _fq_check
