@@ -101,7 +101,7 @@ generic helpers `tools/phone/install_apk.sh` / `collect_logs.sh` (README there) 
 the computer the phone is plugged into: they fetch the APK from this server over ssh and
 ship logs back to `debug/find-queen-logs/` here (git-ignored). This repo is **public**:
 keep personal setup (hosts, users, paths) out of committed files; it goes in the
-git-ignored `tools/phone/.env` (template `.env.example`).
+git-ignored `tools/phone/.env.local` (`.env` beside it is committed, generic defaults only).
 Logging is **opt-in** (user decision 2026-10-16): a **Debug** checkbox under
 Start/Stop (off by default, remembered in SharedPreferences, locked while
 running). Unchecked, nothing below is written: no logcat lines, no files, no

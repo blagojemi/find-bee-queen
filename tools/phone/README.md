@@ -27,20 +27,34 @@ In the app tick **Debug** before pressing Start, then after the test:
 The archive lands in `~/Downloads/find-queen-logs/`. Columns are described in the
 project CLAUDE.md ("Debug logs from the phone").
 
-## APK built on another machine
+## Settings: `.env` and `.env.local`
 
-Settings go in `.env` next to the scripts. It is git-ignored, so hosts, users and paths
-never end up in the repo:
+| File | In git | What |
+|---|---|---|
+| `.env` | yes | generic defaults, no machine-specific values |
+| `.env.local` | **no** (git-ignored) | this machine's values: build server, user, paths |
+
+Environment variables already set in the shell win over both, e.g.
+`FQ_SSH_PORT=2211 ./install_apk.sh`. Not needed for a local build (APK built on the same
+machine the phone is plugged into).
+
+When the APK is built on another machine, create `.env.local` next to the scripts:
 
 ```bash
-cp .env.example .env
-nano .env            # set FQ_SERVER (user@host) and FQ_REPO (repo path on that machine)
+cat > .env.local <<'X'
+FQ_SERVER=user@build-host
+FQ_SSH_PORT=22
+FQ_REPO=/absolute/path/of/find-bee-queen/on/build-host
+X
+chmod 600 .env.local
 ```
 
-The scripts load `.env` themselves. You can also `source .env` (or `export FQ_SERVER=...`)
-in your shell: variables already set in the environment win over the file.
-
-With `FQ_SERVER` set, `install_apk.sh` fetches the APK over ssh (checksum-verified) before
-installing, and `collect_logs.sh` also uploads the log archive to `FQ_REPO/debug/find-queen-logs/`
-there. Connect once by hand (`ssh user@host`) so its host key is known; the scripts never
+Then `install_apk.sh` fetches the APK over ssh (checksum-verified) before installing, and
+`collect_logs.sh` also uploads the log archive to `FQ_REPO/debug/find-queen-logs/` there.
+Connect once by hand (`ssh user@build-host`) so its host key is known; the scripts never
 accept an unknown key or ask for a password.
+
+Both files are read as data by `env.sh`, never executed: only `KEY=value` lines with a
+known `FQ_*` key, no `$( )`, backticks or `;`, only `$HOME`/`~` at the start of a path.
+Values are checked (user@host, port 1-65535, absolute paths), and a `.env.local` that
+is tracked by git is refused.
