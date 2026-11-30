@@ -6,14 +6,14 @@
 #   dump: after a test, take what is still in the log buffer
 # Both modes also pull the app's files/debug (session.txt, frames.csv, thumbnails, crash files;
 # debug builds only) and pack everything into one .tar.gz under FQ_LOG_ROOT.
-# If FQ_SERVER is set (.env.local next to this script, see .env), the archive is
+# If FQ_SERVER is set (.env next to this script, see .env.example), the archive is
 # also uploaded to FQ_REPO/debug/find-queen-logs/ on that server and checksum-verified.
 #
-# Env / .env / .env.local: FQ_SERVER, FQ_SSH_PORT (22), FQ_REPO, FQ_REMOTE_LOG_DIR, FQ_LOG_ROOT, ANDROID_SERIAL
+# Env / .env: FQ_SERVER, FQ_SSH_PORT (22), FQ_REPO, FQ_REMOTE_LOG_DIR, FQ_LOG_ROOT, ANDROID_SERIAL
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# Settings: .env (defaults) -> .env.local (this machine) -> environment. See env.sh.
+# Settings: defaults -> .env (this machine, git-ignored) -> environment. See env.sh.
 # shellcheck source=env.sh
 source "$HERE/env.sh"
 

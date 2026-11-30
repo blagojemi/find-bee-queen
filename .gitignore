@@ -31,6 +31,5 @@ debug/*
 /runs/
 /weights/
 
-# per-machine settings (hosts, users, paths): never in this public repo; .env holds generic defaults
-.env.local
-.env.*.local
+# per-machine settings (hosts, users, paths): never in this public repo; template: .env.example
+.env

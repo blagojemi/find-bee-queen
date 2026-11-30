@@ -1,10 +1,9 @@
 # Loads settings for the phone helper scripts. Sourced by install_apk.sh and collect_logs.sh.
 #
-# Order, later wins:  .env (committed, generic defaults)
-#                  -> .env.local (git-ignored, this machine's values)
-#                  -> variables already set in the shell environment
+# Order, later wins:  defaults below -> .env (git-ignored, this machine's values; template
+#                     .env.example) -> variables already set in the shell environment
 #
-# The files are read as data, never executed: only KEY=value lines with a known key are
+# .env is read as data, never executed: only KEY=value lines with a known key are
 # accepted, values must not contain $( ), backticks or ;, and every value is checked below.
 # shellcheck shell=bash
 
@@ -71,15 +70,16 @@ _fq_check() {
 declare -A _FQ_FROM_ENV=()
 for _k in "${FQ_KEYS[@]}"; do [[ -n "${!_k+x}" ]] && _FQ_FROM_ENV[$_k]=1; done
 
-_fq_load "$HERE/.env"
-if [[ -f "$HERE/.env.local" ]]; then
-  # Personal values must never be committed: refuse a tracked .env.local.
-  if command -v git >/dev/null && git -C "$HERE" ls-files --error-unmatch .env.local >/dev/null 2>&1; then
-    _fq_die "$HERE/.env.local is tracked by git; run: git rm --cached tools/phone/.env.local"
+if [[ -f "$HERE/.env" ]]; then
+  # Personal values must never be committed: refuse a tracked .env.
+  if command -v git >/dev/null && git -C "$HERE" ls-files --error-unmatch .env >/dev/null 2>&1; then
+    _fq_die "$HERE/.env is tracked by git; run: git rm --cached tools/phone/.env"
   fi
-  _fq_load "$HERE/.env.local"
+  _fq_load "$HERE/.env"
 fi
 
 FQ_SERVER="${FQ_SERVER:-}"
 FQ_SSH_PORT="${FQ_SSH_PORT:-22}"
+FQ_LOCAL_DIR="${FQ_LOCAL_DIR:-$HOME/Downloads/find-queen-apk}"
+FQ_LOG_ROOT="${FQ_LOG_ROOT:-$HOME/Downloads/find-queen-logs}"
 _fq_check

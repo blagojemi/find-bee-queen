@@ -6,15 +6,15 @@
 #        Default: app/build/outputs/apk/debug/app-debug.apk (output of ./gradlew assembleDebug)
 #
 # Local build: run it on the machine that built the APK, nothing to configure.
-# Remote build server: set FQ_SERVER and FQ_REPO in .env.local next to this script
-# (see .env); the APK is fetched over ssh, checksum-verified, then installed.
+# Remote build server: set FQ_SERVER and FQ_REPO in .env next to this script
+# (see .env.example); the APK is fetched over ssh, checksum-verified, then installed.
 #
-# Env / .env / .env.local: FQ_SERVER, FQ_SSH_PORT (22), FQ_REPO, FQ_LOCAL_DIR,
+# Env / .env: FQ_SERVER, FQ_SSH_PORT (22), FQ_REPO, FQ_LOCAL_DIR,
 #                  ANDROID_USER (0 = personal profile, "all" = every profile)
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# Settings: .env (defaults) -> .env.local (this machine) -> environment. See env.sh.
+# Settings: defaults -> .env (this machine, git-ignored) -> environment. See env.sh.
 # shellcheck source=env.sh
 source "$HERE/env.sh"
 
@@ -53,7 +53,7 @@ if [[ -n "$FQ_SERVER" ]]; then
 else
   REPO="$(cd "$HERE/../.." && pwd)"
   [[ "$APK_ARG" == /* ]] && APK="$APK_ARG" || APK="$REPO/$APK_ARG"
-  [[ -f "$APK" ]] || die "no APK at $APK (build it with ./gradlew assembleDebug, or set FQ_SERVER in .env.local)"
+  [[ -f "$APK" ]] || die "no APK at $APK (build it with ./gradlew assembleDebug, or set FQ_SERVER in .env)"
   echo "==> $APK"
 fi
 
