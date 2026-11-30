@@ -15,6 +15,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.TextButton
+import lab.mgb.findqueen.camera.CameraResolution
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,7 +33,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -124,6 +132,9 @@ fun ScanScreen() {
     var debugSession by remember { mutableStateOf<DebugSession?>(null) }
     // Debug logging is opt-in (checkbox under Start) and remembered between app starts.
     var debugEnabled by remember { mutableStateOf(DebugLog.isEnabled(context)) }
+    var resolution by remember { mutableStateOf(DebugLog.cameraResolution(context)) }
+    var menuOpen by remember { mutableStateOf(false) }
+    var settingsOpen by remember { mutableStateOf(false) }
 
     // ToneGenerator can fail on some devices; then live mode just runs without sound.
     val tone = remember { runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, BEEP_VOLUME) }.getOrNull() }
@@ -165,6 +176,7 @@ fun ScanScreen() {
                 "queen_start_score" to QueenTracker.START_SCORE,
                 "queen_confirm_hits" to QueenTracker.CONFIRM_HITS,
                 "queen_threads" to QueenDetector.THREADS,
+                "camera_resolution" to "${resolution.name} ${resolution.width}x${resolution.height}",
                 "crop_fraction" to BeeChecker.CROP_FRACTION,
                 "bees_above" to BeeVerdict.BEES_ABOVE,
                 "no_bees_below" to BeeVerdict.NO_BEES_BELOW,
@@ -186,7 +198,7 @@ fun ScanScreen() {
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (running) {
             // Only composed while running: leaving composition unbinds the camera.
-            CameraPreview(analyzer = analyzer, modifier = Modifier.fillMaxSize())
+            CameraPreview(analyzer = analyzer, modifier = Modifier.fillMaxSize(), resolution = resolution)
         } else {
             Text(
                 "Press Start, then point the camera at a hive frame.",
@@ -247,53 +259,114 @@ fun ScanScreen() {
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
-            Button(
-                onClick = {
-                    running = !running
-                    latest = null
-                    beepGate.reset()
-                    analyzer.reset()
-                    lastQueenBuzz = 0L
-                    if (running) startDebugSession() else stopDebugSession()
-                },
-                colors = if (running) {
-                    ButtonDefaults.buttonColors(containerColor = Color.DarkGray, contentColor = Color.White)
-                } else {
-                    ButtonDefaults.buttonColors()
-                },
-                modifier = Modifier.fillMaxWidth().height(64.dp),
-            ) {
-                Text(if (running) "Stop" else "Start", style = MaterialTheme.typography.titleLarge)
-            }
-            // Changing it takes effect at the next Start, so it is locked while running.
             Row(
-                Modifier.toggleable(
-                    value = debugEnabled,
-                    enabled = !running,
-                    role = Role.Checkbox,
-                    onValueChange = {
-                        debugEnabled = it
-                        DebugLog.setEnabled(context, it)
-                    },
-                ).padding(end = 12.dp),
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Checkbox(
-                    checked = debugEnabled,
-                    onCheckedChange = null,
-                    enabled = !running,
-                    colors = CheckboxDefaults.colors(
-                        uncheckedColor = Color.LightGray,
-                        disabledCheckedColor = Color.Gray,
-                        disabledUncheckedColor = Color.DarkGray,
-                    ),
-                )
-                Text(
-                    "Debug",
-                    color = if (running) Color.Gray else Color.White,
-                    style = MaterialTheme.typography.titleMedium,
-                )
+                Button(
+                    onClick = {
+                        running = !running
+                        latest = null
+                        beepGate.reset()
+                        analyzer.reset()
+                        lastQueenBuzz = 0L
+                        if (running) startDebugSession() else stopDebugSession()
+                    },
+                    colors = if (running) {
+                        ButtonDefaults.buttonColors(containerColor = Color.DarkGray, contentColor = Color.White)
+                    } else {
+                        ButtonDefaults.buttonColors()
+                    },
+                    modifier = Modifier.weight(1f).height(64.dp),
+                ) {
+                    Text(if (running) "Stop" else "Start", style = MaterialTheme.typography.titleLarge)
+                }
+                // "⋯" menu next to Start: Settings (Debug, camera resolution). Locked while
+                // running: both take effect at the next Start.
+                Box {
+                    Button(
+                        onClick = { menuOpen = true },
+                        enabled = !running,
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.DarkGray, contentColor = Color.White),
+                        contentPadding = PaddingValues(0.dp),
+                        modifier = Modifier.size(64.dp),
+                    ) {
+                        Text("⋯", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Settings…", style = MaterialTheme.typography.titleMedium) },
+                            onClick = {
+                                menuOpen = false
+                                settingsOpen = true
+                            },
+                        )
+                    }
+                }
             }
+        }
+
+        if (settingsOpen && !running) {
+            AlertDialog(
+                onDismissRequest = { settingsOpen = false },
+                confirmButton = { TextButton(onClick = { settingsOpen = false }) { Text("Close") } },
+                title = { Text("Settings") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        // Changing it takes effect at the next Start, so it is locked while running.
+                        Row(
+                            Modifier.toggleable(
+                                value = debugEnabled,
+                                enabled = !running,
+                                role = Role.Checkbox,
+                                onValueChange = {
+                                    debugEnabled = it
+                                    DebugLog.setEnabled(context, it)
+                                },
+                            ).padding(end = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(
+                                checked = debugEnabled,
+                                onCheckedChange = null,
+                                enabled = !running,
+                            )
+                            Text(
+                                "Debug",
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        }
+                        Text(
+                            "Camera resolution",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(top = 12.dp),
+                        )
+                        for (level in CameraResolution.entries) {
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .selectable(
+                                        selected = level == resolution,
+                                        role = Role.RadioButton,
+                                        onClick = {
+                                            resolution = level
+                                            DebugLog.setCameraResolution(context, level)
+                                        },
+                                    )
+                                    .padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(selected = level == resolution, onClick = null)
+                                Column(Modifier.padding(start = 8.dp)) {
+                                    Text("${level.label}  ${level.sizeText}", style = MaterialTheme.typography.bodyLarge)
+                                    Text(level.hint, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                        }
+                    }
+                },
+            )
         }
 
         // Drawn last, so a queen box stays visible even where it falls behind the panel or button.

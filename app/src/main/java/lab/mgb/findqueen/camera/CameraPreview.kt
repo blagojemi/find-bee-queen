@@ -21,14 +21,17 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.util.concurrent.Executors
 
 /**
- * Analysis frames of about 1280 x 960 (4:3 like the preview, so boxes map 1:1 onto it): the
- * queen is only ~5 % of the frame wide, at the default 640 x 480 that is 20-30 px. The bee
+ * Analysis frames of the chosen [CameraResolution] (4:3 like the preview, so boxes map 1:1
+ * onto it): the queen is only ~5 % of the frame wide, at 640 x 480 that is 20-30 px. The bee
  * check shrinks the frame to 448 px anyway; only the queen detector uses the extra detail.
  */
-private val ANALYSIS_RESOLUTION = ResolutionSelector.Builder()
+private fun analysisResolution(resolution: CameraResolution) = ResolutionSelector.Builder()
     .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
     .setResolutionStrategy(
-        ResolutionStrategy(Size(1280, 960), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER),
+        ResolutionStrategy(
+            Size(resolution.width, resolution.height),
+            ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER,
+        ),
     )
     .build()
 
@@ -41,6 +44,7 @@ private val ANALYSIS_RESOLUTION = ResolutionSelector.Builder()
 fun CameraPreview(
     analyzer: ImageAnalysis.Analyzer?,
     modifier: Modifier = Modifier,
+    resolution: CameraResolution = CameraResolution.DEFAULT,
     imageCapture: ImageCapture? = null,
     onBound: () -> Unit = {},
 ) {
@@ -59,7 +63,7 @@ fun CameraPreview(
         onDispose { executor.shutdown() }
     }
 
-    DisposableEffect(lifecycleOwner, analyzer, imageCapture) {
+    DisposableEffect(lifecycleOwner, analyzer, imageCapture, resolution) {
         val providerFuture = ProcessCameraProvider.getInstance(context)
         providerFuture.addListener({
             val provider = providerFuture.get()
@@ -71,7 +75,7 @@ fun CameraPreview(
                 if (analyzer != null) {
                     add(
                         ImageAnalysis.Builder()
-                            .setResolutionSelector(ANALYSIS_RESOLUTION)
+                            .setResolutionSelector(analysisResolution(resolution))
                             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                             .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
                             .build()

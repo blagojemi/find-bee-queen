@@ -114,6 +114,7 @@ object DebugLog {
     private const val KEEP_SESSIONS = 5
     private const val PREFS = "settings"
     private const val KEY_ENABLED = "debug_logs"
+    private const val KEY_RESOLUTION = "camera_resolution"
 
     /** Whether the user ticked Debug; off by default, then nothing is logged or saved. */
     fun isEnabled(context: Context): Boolean =
@@ -121,6 +122,16 @@ object DebugLog {
 
     fun setEnabled(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ENABLED, enabled).apply()
+    }
+
+    /** Camera resolution picked in Settings (stored with the other settings). */
+    fun cameraResolution(context: Context): lab.mgb.findqueen.camera.CameraResolution =
+        lab.mgb.findqueen.camera.CameraResolution.fromKey(
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_RESOLUTION, null),
+        )
+
+    fun setCameraResolution(context: Context, resolution: lab.mgb.findqueen.camera.CameraResolution) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_RESOLUTION, resolution.name).apply()
     }
     private val stamp get() = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
 

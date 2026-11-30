@@ -108,9 +108,11 @@ the computer the phone is plugged into: they fetch the APK from this server over
 ship logs back to `debug/find-queen-logs/` here (git-ignored). This repo is **public**:
 keep personal setup (hosts, users, paths) out of committed files; it goes in the
 git-ignored `tools/phone/.env` (template `.env.example`).
-Logging is **opt-in** (user decision 2026-10-16): a **Debug** checkbox under
-Start/Stop (off by default, remembered in SharedPreferences, locked while
-running). Unchecked, nothing below is written: no logcat lines, no files, no
+Logging is **opt-in** (user decision 2026-10-16): a **Debug** checkbox, since 2026-11-30 in the
+**⋯ menu next to Start → Settings** dialog (off by default, remembered in SharedPreferences;
+the menu is locked while running). The same dialog sets the **camera resolution** of the
+analysis frames: Low 640×480 / Medium 960×720 / High 1280×960 (default) / Highest 1920×1440
+(`camera/CameraResolution.kt`; logged as `camera_resolution` in session.txt). Unchecked, nothing below is written: no logcat lines, no files, no
 crash file. The user must tick Debug before a test run whose logs are wanted.
 - **Logcat (stdout), tag `FindQueen`** (`debug/DebugLog.kt`): `SESSION,<id>,k=v`
   (phone, Android, app version, thresholds), `HEADER,<id>,<csv header>`,
@@ -166,6 +168,17 @@ In the app at threshold 0.40. Emulator per queen run: ~970 ms at 960 px input, ~
 One APK only, the default build output (`app/build/outputs/apk/debug/app-debug.apk`,
 installed with `tools/phone/install_apk.sh` without arguments); no extra named APK copies.
 Next: measure `queen_ms` on the N10; if too slow, re-export at 640/768 px.
+
+**Phone test 2026-11-30 (N10, filming a monitor, adb over `tools/phone/adb_tunnel.sh`): FAILED
+on dark Carnica.** Queen check 880–980 ms on the N10 (~1/s), bee check ~42 ms. Video
+https://www.youtube.com/watch?v=8VtHmXoXHOo&t=780s (Nordbiene, unmarked dark queen, not in
+training): the real queen got a box at 47 %, but 3 other boxes (drones / big workers, 44–61 %)
+were confirmed too, two scoring higher than her. Tracking doesn't help: a still drone is found
+in the same place every time. User's cue: the queen's abdomen ends in a **pointed tip**, the
+look-alikes' are clearly **rounded**; at 960 px input that tip is only a few pixels.
+Ideas, not started: crop classifier (queen / not queen) on full-resolution crops of each
+candidate, trained on labelled queens + detector boxes elsewhere on labelled frames
+(`tools/queen_detector/mine_candidates.py`, written, not run); drone class; own Carnica footage.
 
 **Status 2026-10-19:** first queen detector v1 (YOLOv8n, 416 px, `tools/queen_detector/`,
 web data from Roboflow, see its README). On unseen web close-ups: queen recall 0.81,
