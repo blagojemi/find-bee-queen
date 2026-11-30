@@ -32,6 +32,8 @@ data class DebugRecord(
     val queens: Int? = null,
     val queenScore: Float? = null,
     val queenMs: Long? = null,
+    /** Queens shown after confirming across frames (QueenTracker); null without a queen model. */
+    val queensShown: Int? = null,
 ) {
     fun toCsvLine(): String = listOf(
         tMs.toString(),
@@ -52,11 +54,12 @@ data class DebugRecord(
         queens?.toString().orEmpty(),
         queenScore?.let { "%.3f".format(Locale.US, it) }.orEmpty(),
         queenMs?.toString().orEmpty(),
+        queensShown?.toString().orEmpty(),
     ).joinToString(",")
 
     companion object {
         const val CSV_HEADER =
             "t_ms,fps,width,height,rotation,brightness,sharpness,problem,bee_score,outcome,stats_ms,bee_ms,thumb," +
-                "full_score,crop_score,queens,queen_score,queen_ms"
+                "full_score,crop_score,queens,queen_score,queen_ms,queens_shown"
     }
 }

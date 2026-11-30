@@ -2,6 +2,11 @@ package lab.mgb.findqueen.ui
 
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.content.Context
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,6 +45,7 @@ import lab.mgb.findqueen.analysis.BeeVerdict.Outcome
 import lab.mgb.findqueen.analysis.BeeVerdict
 import lab.mgb.findqueen.analysis.BeepGate
 import lab.mgb.findqueen.analysis.FrameStats
+import lab.mgb.findqueen.analysis.QueenTracker
 import lab.mgb.findqueen.camera.BeeAnalyzer
 import lab.mgb.findqueen.camera.CameraPreview
 import lab.mgb.findqueen.camera.LiveResult
@@ -56,8 +62,8 @@ private val NoBeeRed = Color(0xFFC62828)
 private const val BEEP_VOLUME = 90 // 0..100
 private const val BEEP_MS = 200
 private val QueenAmber = Color(0xFFFFB300)
-/** A queen tone at most this often, so a queen in view doesn't beep on every frame. */
-private const val QUEEN_BEEP_EVERY_MS = 1500L
+/** At most one queen buzz this often, even if queens keep getting confirmed. */
+private const val QUEEN_BUZZ_EVERY_MS = 3000L
 
 /**
  * How the latest live result is marked: a border colour around the stream, and a badge
@@ -68,7 +74,7 @@ private data class Marker(val color: Color, val badge: String?)
 
 private fun LiveResult.marker(hasModel: Boolean): Marker {
     val bees = bees
-    val queenCount = queens?.detections?.size ?: 0
+    val queenCount = shownQueens?.detections?.size ?: 0
     return when {
         queenCount > 0 -> Marker(QueenAmber, if (queenCount == 1) "QUEEN" else "QUEEN ×$queenCount")
         report.stats.problem != null -> Marker(Color.Gray, null)
@@ -98,9 +104,10 @@ private fun LiveResult.statusLine(): String {
  * the phone can keep up with goes through the frame check and the bee check; a border around
  * the stream shows the latest result (green bees / red no bees / amber unsure / grey unusable
  * frame) and "SCANNING…" appears when bees are found. Stop turns the camera off again. A short
- * beep plays when bees are found. Where there are (or may be) bees, the queen detector runs
- * too: queen boxes are drawn over the stream, the border turns amber with "QUEEN" and a
- * different tone plays. (The screen stays on while the app is open: MainActivity.)
+ * beep plays when bees are found (scanning). Where there are (or may be) bees, the queen
+ * detector runs too; a queen seen at least twice in about the same place (QueenTracker) is
+ * boxed over the stream, the border turns amber with "QUEEN" and the phone vibrates.
+ * (The screen stays on while the app is open: MainActivity.)
  */
 @Composable
 fun ScanScreen() {
@@ -109,7 +116,8 @@ fun ScanScreen() {
     DisposableEffect(beeChecker) { onDispose { beeChecker?.close() } }
     val queenDetector = remember { QueenDetector.create(context) }
     DisposableEffect(queenDetector) { onDispose { queenDetector?.close() } }
-    var lastQueenBeep by remember { mutableStateOf(0L) }
+    var lastQueenBuzz by remember { mutableStateOf(0L) }
+    val vibrator = remember { context.vibrator() }
 
     var running by remember { mutableStateOf(false) }
     var latest by remember { mutableStateOf<LiveResult?>(null) }
@@ -129,11 +137,12 @@ fun ScanScreen() {
                 if (!running) return@execute
                 latest = result
                 val now = SystemClock.uptimeMillis()
-                if (!result.queens?.detections.isNullOrEmpty() && now - lastQueenBeep >= QUEEN_BEEP_EVERY_MS) {
-                    lastQueenBeep = now
-                    tone?.startTone(ToneGenerator.TONE_PROP_ACK, BEEP_MS)
+                if (result.newQueen && now - lastQueenBuzz >= QUEEN_BUZZ_EVERY_MS) {
+                    lastQueenBuzz = now
+                    vibrator?.queenBuzz()
                     debugSession?.event("queen")
-                } else if (beepGate.onResult(result.bees?.verdict?.outcome, now)) {
+                }
+                if (beepGate.onResult(result.bees?.verdict?.outcome, now)) {
                     tone?.startTone(ToneGenerator.TONE_PROP_BEEP, BEEP_MS)
                     debugSession?.event("beep")
                 }
@@ -153,6 +162,8 @@ fun ScanScreen() {
                 "queen_model" to if (queenDetector != null) QueenDetector.MODEL_FILE else "missing",
                 "queen_input" to (queenDetector?.inputSize ?: 0),
                 "queen_threshold" to QueenDetector.SCORE_THRESHOLD,
+                "queen_start_score" to QueenTracker.START_SCORE,
+                "queen_confirm_hits" to QueenTracker.CONFIRM_HITS,
                 "queen_threads" to QueenDetector.THREADS,
                 "crop_fraction" to BeeChecker.CROP_FRACTION,
                 "bees_above" to BeeVerdict.BEES_ABOVE,
@@ -241,7 +252,8 @@ fun ScanScreen() {
                     running = !running
                     latest = null
                     beepGate.reset()
-                    lastQueenBeep = 0L
+                    analyzer.reset()
+                    lastQueenBuzz = 0L
                     if (running) startDebugSession() else stopDebugSession()
                 },
                 colors = if (running) {
@@ -285,7 +297,7 @@ fun ScanScreen() {
         }
 
         // Drawn last, so a queen box stays visible even where it falls behind the panel or button.
-        if (running) latest?.let { DetectionOverlay(it.queens, Modifier.fillMaxSize()) }
+        if (running) latest?.let { DetectionOverlay(it.shownQueens, Modifier.fillMaxSize()) }
     }
 }
 
@@ -308,13 +320,12 @@ private fun LiveStats(result: LiveResult, hasQueenModel: Boolean) {
     Line("Brightness %.0f, sharpness %.0f".format(Locale.US, stats.brightness, stats.sharpness))
     Line("Frame check ${result.report.analysisMs} ms, bee check $beeMs")
     val queens = result.queens
+    val shown = result.shownQueens?.detections?.size ?: 0
     Line(
         when {
             !hasQueenModel -> "Queen: No model"
-            queens == null -> "Queen: skipped (no bees)"
-            queens.detections.isEmpty() -> "Queen: none, ${queens.inferenceMs} ms"
-            else -> "Queen: ${queens.detections.size} found, best ${(queens.detections.maxOf { it.score } * 100).toInt()}%, " +
-                "${queens.inferenceMs} ms"
+            queens == null -> "Queen: skipped (no bees)" + if (shown > 0) ", $shown shown" else ""
+            else -> "Queen: $shown shown, ${result.queenCandidates} to confirm, ${queens.inferenceMs} ms"
         },
     )
 }
@@ -322,4 +333,18 @@ private fun LiveStats(result: LiveResult, hasQueenModel: Boolean) {
 @Composable
 private fun Line(text: String) {
     Text(text, color = Color.White, style = MaterialTheme.typography.bodySmall)
+}
+
+private fun Context.vibrator(): Vibrator? = runCatching {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+    } else {
+        @Suppress("DEPRECATION")
+        getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+    }
+}.getOrNull()?.takeIf { it.hasVibrator() }
+
+/** Two long buzzes: easy to feel through gloves, distinct from the bee beep. */
+private fun Vibrator.queenBuzz() {
+    runCatching { vibrate(VibrationEffect.createWaveform(longArrayOf(0, 400, 150, 400), -1)) }
 }

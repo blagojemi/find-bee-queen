@@ -44,11 +44,17 @@ Pressing Start runs a staged pipeline on a single frame:
    loop, when step 2 says BEES or UNSURE (far views of full frames often score only
    unsure), `detection/QueenDetector` runs the YOLO model on the analysis frame
    (~1280×960, letterboxed into the model's square input) and `ui/DetectionOverlay`
-   draws the queen boxes over the live stream; the border turns amber with "QUEEN"
-   and a second tone plays (at most every 1.5 s). Plain TFLite `Interpreter`, output
+   draws the queen boxes over the live stream. Plain TFLite `Interpreter`, output
    decoded and NMS'd in `detection/YoloDecoder.kt` (unit-tested); input size/layout
-   read from the model, so a model of another size drops in. Score threshold
-   `QueenDetector.SCORE_THRESHOLD`, 4 threads.
+   read from the model, so a model of another size drops in; 4 threads.
+   **Confirm across frames (user decision 2026-11-30):** the queen moves slowly, so
+   `analysis/QueenTracker.kt` (unit-tested) shows a queen only after 2 sightings in
+   about the same place (gate: one queen size, min 6 % of the frame, growing with time
+   since last seen). New candidates need score ≥ 0.40, an existing track also takes
+   ≥ 0.25 (detector threshold). A queen missed by one check stays drawn **dashed**,
+   then disappears; a candidate not seen again within 3 s is dropped. On a newly
+   confirmed queen the border turns amber with "QUEEN" and the **phone vibrates**
+   (two buzzes, at most every 3 s); the **beep** is only for bees found (scanning).
 
 **Live mode (user decision 2026-10-15):** the camera is off (black screen)
 until Start; Stop turns it off again. Start binds `camera/BeeAnalyzer.kt` to CameraX `ImageAnalysis` (~960×1280 frames since
@@ -70,7 +76,7 @@ of the inspection video).
 
 The preview is FIT_CENTER (whole analysed frame visible, black bars above/below on a
 tall phone) so every queen box is on screen; badge + stats panel sit in the top bar.
-The debug log has `queens,queen_score,queen_ms` columns and a `queen` event.
+The debug log has `queens,queen_score,queen_ms,queens_shown` columns (raw boxes ≥0.25 vs confirmed) and a `queen` event (= vibration).
 
 ## Target device: optimise for a mid-range phone
 Reference phone is the user's **OnePlus Nord N10 5G**: Snapdragon 690
@@ -157,8 +163,9 @@ crash file. The user must tick Debug before a test run whose logs are wanted.
 web photos, `runs/v2_960`, early-stopped at epoch 43). Held-out videos (362 frames), 960 px:
 precision 0.95, recall 0.77, mAP50 0.86 (v1: 0.90 / 0.80 / 0.88 but 2-4x more false boxes).
 In the app at threshold 0.40. Emulator per queen run: ~970 ms at 960 px input, ~435 ms at 640 px.
-APKs for the first phone test: `debug/find-queen-v2-960.apk`, `debug/find-queen-v2-640.apk`;
-assets hold the 960 one. Next: measure `queen_ms` on the N10 and choose 960/640 (or 768/tiling).
+One APK only, the default build output (`app/build/outputs/apk/debug/app-debug.apk`,
+installed with `tools/phone/install_apk.sh` without arguments); no extra named APK copies.
+Next: measure `queen_ms` on the N10; if too slow, re-export at 640/768 px.
 
 **Status 2026-10-19:** first queen detector v1 (YOLOv8n, 416 px, `tools/queen_detector/`,
 web data from Roboflow, see its README). On unseen web close-ups: queen recall 0.81,

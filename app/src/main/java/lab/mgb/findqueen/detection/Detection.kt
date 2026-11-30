@@ -7,6 +7,8 @@ data class Detection(
     val label: String,
     val score: Float,
     val box: RectF,
+    /** False for a queen missed by the latest check but kept on screen briefly (drawn dashed). */
+    val fresh: Boolean = true,
 )
 
 /** Result of analysing one camera frame. */

@@ -97,8 +97,12 @@ class QueenDetector private constructor(
     companion object {
         const val MODEL_FILE = "queen_detector.tflite"
         const val LABEL = "queen"
-        /** Boxes below this score are not shown. v2 at 960 px on held-out video frames: 0.40 finds ~71 % of queens with ~1 false box per 90 frames. */
-        const val SCORE_THRESHOLD = 0.40f
+        /**
+         * Lowest score returned. These are not shown directly: QueenTracker starts a candidate
+         * only at QueenTracker.START_SCORE (0.40; v2 at 960 px on held-out video: ~71 % of queens,
+         * ~1 false box per 90 frames) and uses weaker boxes only to keep following her.
+         */
+        const val SCORE_THRESHOLD = 0.25f
         /** The two big Cortex-A77 cores of the reference phone plus two little ones. */
         const val THREADS = 4
         private val GREY = Color.rgb(114, 114, 114) // Ultralytics letterbox colour

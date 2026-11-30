@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.dp
@@ -30,7 +31,11 @@ fun DetectionOverlay(result: FrameResult?, modifier: Modifier = Modifier) {
                 color = QueenColor,
                 topLeft = Offset(left, top),
                 size = Size(right - left, bottom - top),
-                style = Stroke(width = 5.dp.toPx()),
+                // Dashed: missed by the latest check, kept briefly so the box doesn't blink.
+                style = Stroke(
+                    width = 5.dp.toPx(),
+                    pathEffect = if (detection.fresh) null else PathEffect.dashPathEffect(floatArrayOf(16.dp.toPx(), 10.dp.toPx())),
+                ),
             )
             val label = "Queen ${(detection.score * 100).toInt()}%"
             val labelHeight = textPaint.textSize + 8.dp.toPx()
