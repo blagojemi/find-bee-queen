@@ -46,6 +46,7 @@ import lab.mgb.findqueen.camera.LiveResult
 import lab.mgb.findqueen.debug.DebugLog
 import lab.mgb.findqueen.debug.DebugSession
 import lab.mgb.findqueen.detection.BeeChecker
+import lab.mgb.findqueen.detection.QueenDetector
 import java.util.Locale
 
 private val Warn = Color(0xFFFFE082)
@@ -54,6 +55,9 @@ private val NoBeeRed = Color(0xFFC62828)
 
 private const val BEEP_VOLUME = 90 // 0..100
 private const val BEEP_MS = 200
+private val QueenAmber = Color(0xFFFFB300)
+/** A queen tone at most this often, so a queen in view doesn't beep on every frame. */
+private const val QUEEN_BEEP_EVERY_MS = 1500L
 
 /**
  * How the latest live result is marked: a border colour around the stream, and a badge
@@ -64,7 +68,9 @@ private data class Marker(val color: Color, val badge: String?)
 
 private fun LiveResult.marker(hasModel: Boolean): Marker {
     val bees = bees
+    val queenCount = queens?.detections?.size ?: 0
     return when {
+        queenCount > 0 -> Marker(QueenAmber, if (queenCount == 1) "QUEEN" else "QUEEN ×$queenCount")
         report.stats.problem != null -> Marker(Color.Gray, null)
         !hasModel -> Marker(Warn, "No bee model")
         bees == null -> Marker(Color.Gray, null)
@@ -92,14 +98,18 @@ private fun LiveResult.statusLine(): String {
  * the phone can keep up with goes through the frame check and the bee check; a border around
  * the stream shows the latest result (green bees / red no bees / amber unsure / grey unusable
  * frame) and "SCANNING…" appears when bees are found. Stop turns the camera off again. A short
- * beep plays when bees are found. (The screen stays on while the app is open: MainActivity.)
- * Queen analysis comes later (see CLAUDE.md).
+ * beep plays when bees are found. Where there are (or may be) bees, the queen detector runs
+ * too: queen boxes are drawn over the stream, the border turns amber with "QUEEN" and a
+ * different tone plays. (The screen stays on while the app is open: MainActivity.)
  */
 @Composable
 fun ScanScreen() {
     val context = LocalContext.current
     val beeChecker = remember { BeeChecker.create(context) }
     DisposableEffect(beeChecker) { onDispose { beeChecker?.close() } }
+    val queenDetector = remember { QueenDetector.create(context) }
+    DisposableEffect(queenDetector) { onDispose { queenDetector?.close() } }
+    var lastQueenBeep by remember { mutableStateOf(0L) }
 
     var running by remember { mutableStateOf(false) }
     var latest by remember { mutableStateOf<LiveResult?>(null) }
@@ -112,13 +122,18 @@ fun ScanScreen() {
     DisposableEffect(tone) { onDispose { tone?.release() } }
     val beepGate = remember { BeepGate() }
 
-    val analyzer = remember(beeChecker) {
+    val analyzer = remember(beeChecker, queenDetector) {
         val main = ContextCompat.getMainExecutor(context)
-        BeeAnalyzer(beeChecker) { result ->
+        BeeAnalyzer(beeChecker, queenDetector) { result ->
             main.execute {
                 if (!running) return@execute
                 latest = result
-                if (beepGate.onResult(result.bees?.verdict?.outcome, SystemClock.uptimeMillis())) {
+                val now = SystemClock.uptimeMillis()
+                if (!result.queens?.detections.isNullOrEmpty() && now - lastQueenBeep >= QUEEN_BEEP_EVERY_MS) {
+                    lastQueenBeep = now
+                    tone?.startTone(ToneGenerator.TONE_PROP_ACK, BEEP_MS)
+                    debugSession?.event("queen")
+                } else if (beepGate.onResult(result.bees?.verdict?.outcome, now)) {
                     tone?.startTone(ToneGenerator.TONE_PROP_BEEP, BEEP_MS)
                     debugSession?.event("beep")
                 }
@@ -135,6 +150,10 @@ fun ScanScreen() {
             context,
             mapOf(
                 "bee_model" to if (beeChecker != null) BeeChecker.MODEL_FILE else "missing",
+                "queen_model" to if (queenDetector != null) QueenDetector.MODEL_FILE else "missing",
+                "queen_input" to (queenDetector?.inputSize ?: 0),
+                "queen_threshold" to QueenDetector.SCORE_THRESHOLD,
+                "queen_threads" to QueenDetector.THREADS,
                 "crop_fraction" to BeeChecker.CROP_FRACTION,
                 "bees_above" to BeeVerdict.BEES_ABOVE,
                 "no_bees_below" to BeeVerdict.NO_BEES_BELOW,
@@ -170,19 +189,31 @@ fun ScanScreen() {
         if (running && result != null) {
             val marker = result.marker(hasModel = beeChecker != null)
             Box(Modifier.fillMaxSize().border(12.dp, marker.color))
-            marker.badge?.let { badge ->
-                Text(
-                    badge,
-                    color = if (marker.color == Warn) Color.Black else Color.White,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .safeDrawingPadding()
-                        .padding(top = 16.dp)
-                        .background(marker.color, RoundedCornerShape(12.dp))
-                        .padding(horizontal = 20.dp, vertical = 10.dp),
-                )
+            // Top bar (black above the picture on a tall phone): badge, then the stats panel, so
+            // neither covers the frame. The badge slot keeps its height so the panel doesn't jump.
+            Column(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .safeDrawingPadding()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(Modifier.height(48.dp), contentAlignment = Alignment.Center) {
+                    marker.badge?.let { badge ->
+                        Text(
+                            badge,
+                            color = if (marker.color == Warn || marker.color == QueenAmber) Color.Black else Color.White,
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .background(marker.color, RoundedCornerShape(12.dp))
+                                .padding(horizontal = 20.dp, vertical = 6.dp),
+                        )
+                    }
+                }
+                Panel { LiveStats(result, hasQueenModel = queenDetector != null) }
             }
         }
 
@@ -195,7 +226,6 @@ fun ScanScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (running && result != null) Panel { LiveStats(result) }
             if (running) {
                 Text(
                     result?.statusLine() ?: "Starting camera…",
@@ -211,6 +241,7 @@ fun ScanScreen() {
                     running = !running
                     latest = null
                     beepGate.reset()
+                    lastQueenBeep = 0L
                     if (running) startDebugSession() else stopDebugSession()
                 },
                 colors = if (running) {
@@ -252,6 +283,9 @@ fun ScanScreen() {
                 )
             }
         }
+
+        // Drawn last, so a queen box stays visible even where it falls behind the panel or button.
+        if (running) latest?.let { DetectionOverlay(it.queens, Modifier.fillMaxSize()) }
     }
 }
 
@@ -267,14 +301,22 @@ private fun Panel(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun LiveStats(result: LiveResult) {
+private fun LiveStats(result: LiveResult, hasQueenModel: Boolean) {
     val stats = result.report.stats
     val beeMs = result.bees?.inferenceMs?.let { "$it ms" } ?: "–"
     Line("Frame ${result.report.width} × ${result.report.height}, %.1f checks/s".format(Locale.US, result.fps))
     Line("Brightness %.0f, sharpness %.0f".format(Locale.US, stats.brightness, stats.sharpness))
     Line("Frame check ${result.report.analysisMs} ms, bee check $beeMs")
-    val queen = if (result.bees?.verdict?.outcome == Outcome.BEES) "not built yet" else "skipped"
-    Line("Queen analysis: $queen")
+    val queens = result.queens
+    Line(
+        when {
+            !hasQueenModel -> "Queen: No model"
+            queens == null -> "Queen: skipped (no bees)"
+            queens.detections.isEmpty() -> "Queen: none, ${queens.inferenceMs} ms"
+            else -> "Queen: ${queens.detections.size} found, best ${(queens.detections.maxOf { it.score } * 100).toInt()}%, " +
+                "${queens.inferenceMs} ms"
+        },
+    )
 }
 
 @Composable

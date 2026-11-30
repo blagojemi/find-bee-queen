@@ -18,10 +18,10 @@ private val QueenColor = Color(0xFFFFB300)
 fun DetectionOverlay(result: FrameResult?, modifier: Modifier = Modifier) {
     Canvas(modifier) {
         if (result == null) return@Canvas
-        val mapper = OverlayMapper(result.imageWidth, result.imageHeight, size.width, size.height)
+        val mapper = OverlayMapper(result.imageWidth, result.imageHeight, size.width, size.height, fill = false)
         val textPaint = android.graphics.Paint().apply {
             color = android.graphics.Color.BLACK
-            textSize = 14.dp.toPx()
+            textSize = 18.dp.toPx()
             isAntiAlias = true
         }
         for (detection in result.detections) {
@@ -30,19 +30,23 @@ fun DetectionOverlay(result: FrameResult?, modifier: Modifier = Modifier) {
                 color = QueenColor,
                 topLeft = Offset(left, top),
                 size = Size(right - left, bottom - top),
-                style = Stroke(width = 3.dp.toPx()),
+                style = Stroke(width = 5.dp.toPx()),
             )
             val label = "Queen ${(detection.score * 100).toInt()}%"
             val labelHeight = textPaint.textSize + 8.dp.toPx()
+            val labelWidth = textPaint.measureText(label) + 12.dp.toPx()
+            // Keep the label on screen: shift it left at the right edge, below the box at the top.
+            val labelX = left.coerceAtMost(size.width - labelWidth).coerceAtLeast(0f)
+            val labelY = if (top - labelHeight >= 0f) top - labelHeight else bottom
             drawRect(
                 color = QueenColor,
-                topLeft = Offset(left, top - labelHeight),
-                size = Size(textPaint.measureText(label) + 12.dp.toPx(), labelHeight),
+                topLeft = Offset(labelX, labelY),
+                size = Size(labelWidth, labelHeight),
             )
             drawContext.canvas.nativeCanvas.drawText(
                 label,
-                left + 6.dp.toPx(),
-                top - 4.dp.toPx() - textPaint.descent(),
+                labelX + 6.dp.toPx(),
+                labelY + labelHeight - 4.dp.toPx() - textPaint.descent(),
                 textPaint,
             )
         }

@@ -4,6 +4,9 @@ import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
@@ -13,8 +16,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import android.util.Size
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.util.concurrent.Executors
+
+/**
+ * Analysis frames of about 1280 x 960 (4:3 like the preview, so boxes map 1:1 onto it): the
+ * queen is only ~5 % of the frame wide, at the default 640 x 480 that is 20-30 px. The bee
+ * check shrinks the frame to 448 px anyway; only the queen detector uses the extra detail.
+ */
+private val ANALYSIS_RESOLUTION = ResolutionSelector.Builder()
+    .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+    .setResolutionStrategy(
+        ResolutionStrategy(Size(1280, 960), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER),
+    )
+    .build()
 
 /**
  * Back-camera preview with an optional frame analyzer and an optional still-capture
@@ -31,7 +47,10 @@ fun CameraPreview(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember {
-        PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER }
+        // FIT_CENTER: the whole analysed frame is on screen (bars above and below on a tall
+        // phone), so every queen box the detector finds can be shown. FILL_CENTER would cut
+        // ~20 % off each side of the 4:3 frame on a 20:9 screen. DetectionOverlay maps to match.
+        PreviewView(context).apply { scaleType = PreviewView.ScaleType.FIT_CENTER }
     }
     val executor = remember { Executors.newSingleThreadExecutor() }
 
@@ -52,6 +71,7 @@ fun CameraPreview(
                 if (analyzer != null) {
                     add(
                         ImageAnalysis.Builder()
+                            .setResolutionSelector(ANALYSIS_RESOLUTION)
                             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                             .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
                             .build()

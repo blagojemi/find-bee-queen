@@ -19,4 +19,14 @@ class OverlayMapperTest {
         assertEquals(300f, mapper.mapX(100f), 0.001f)
         assertEquals(600f, mapper.mapY(200f), 0.001f)
     }
+
+    @Test
+    fun `fit center shows the whole image with bars`() {
+        // 960x1280 frame on a 1080x2400 screen: scale 1.125, 1440 px high, 480 px bars above and below.
+        val mapper = OverlayMapper(960, 1280, 1080f, 2400f, fill = false)
+        assertEquals(0f, mapper.mapX(0f), 0.001f)
+        assertEquals(1080f, mapper.mapX(960f), 0.001f)
+        assertEquals(480f, mapper.mapY(0f), 0.001f)
+        assertEquals(1920f, mapper.mapY(1280f), 0.001f)
+    }
 }

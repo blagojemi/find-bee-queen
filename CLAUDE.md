@@ -40,13 +40,19 @@ Pressing Start runs a staged pipeline on a single frame:
    `tools/bee_check/README.md`.
    A photo cannot reliably identify the subspecies, so this check means
    "honey bees present", tuned to Carnica by training on Carnica colonies.
-3. **Queen analysis** — *not built yet.* Only if step 2 finds bees: run the
-   heavier queen detector (`detection/QueenDetector`) on the full-resolution
-   frame and draw the queen boxes (`ui/DetectionOverlay`) over the frozen frame.
+3. **Queen analysis** — *built 2026-11-28, first phone test pending.* In the live
+   loop, when step 2 says BEES or UNSURE (far views of full frames often score only
+   unsure), `detection/QueenDetector` runs the YOLO model on the analysis frame
+   (~1280×960, letterboxed into the model's square input) and `ui/DetectionOverlay`
+   draws the queen boxes over the live stream; the border turns amber with "QUEEN"
+   and a second tone plays (at most every 1.5 s). Plain TFLite `Interpreter`, output
+   decoded and NMS'd in `detection/YoloDecoder.kt` (unit-tested); input size/layout
+   read from the model, so a model of another size drops in. Score threshold
+   `QueenDetector.SCORE_THRESHOLD`, 4 threads.
 
 **Live mode (user decision 2026-10-15):** the camera is off (black screen)
-until Start; Stop turns it off again. Start binds `camera/BeeAnalyzer.kt` to CameraX `ImageAnalysis` (480×640 frames,
-keep-only-latest), which runs steps 1–2 on every frame the phone can keep up
+until Start; Stop turns it off again. Start binds `camera/BeeAnalyzer.kt` to CameraX `ImageAnalysis` (~960×1280 frames since
+2026-11-28, so the queen is ~40–60 px; was 480×640; keep-only-latest), which runs steps 1–3 on every frame the phone can keep up
 with. A thick border around the stream shows the latest result: green bees / red no
 bees / amber not sure / grey unusable frame. Only bees get a badge,
 "SCANNING…"; no/unsure get no badge. The stats panel stays, with a small
@@ -62,9 +68,9 @@ Emulator test with video: `emulator -avd seequeen_api35 -camera-back
 videofile:<h264.mp4>` (the clip loops; `test_videos/clip_test.mp4` is a 43 s cut
 of the inspection video).
 
-When step 3 is built, it plugs into this live loop after the bee check
-(`camera/QueenAnalyzer.kt` is the stub for it). Each stage shows its status
-(✓ / … / ✗) in the report panel (`ui/ScanScreen.kt`).
+The preview is FIT_CENTER (whole analysed frame visible, black bars above/below on a
+tall phone) so every queen box is on screen; badge + stats panel sit in the top bar.
+The debug log has `queens,queen_score,queen_ms` columns and a `queen` event.
 
 ## Target device: optimise for a mid-range phone
 Reference phone is the user's **OnePlus Nord N10 5G**: Snapdragon 690
@@ -135,13 +141,23 @@ crash file. The user must tick Debug before a test run whose logs are wanted.
 ## Technical decisions (keep unless asked to change)
 - Kotlin, Jetpack Compose (Material 3), single activity.
 - CameraX `Preview` + `ImageAnalysis` (`STRATEGY_KEEP_ONLY_LATEST`).
-- TensorFlow Lite Task Vision `ObjectDetector`; model with metadata in
-  `app/src/main/assets/queen_detector.tflite`, label `queen`.
+- Queen detector: YOLOv8 (Ultralytics) exported to TFLite, run with the plain TFLite
+  `Interpreter` (`org.tensorflow:tensorflow-lite`) in
+  `app/src/main/assets/queen_detector.tflite`, single class `queen`. Changed 2026-11-28
+  from the Task Vision `ObjectDetector`: the YOLO export has no post-processing or
+  metadata the Task Library can read. The bee check still uses Task Vision `ImageClassifier`.
 - minSdk 26, target/compile SDK 35, JDK 17, package `lab.mgb.findqueen`.
 - Code layout: `camera/` (preview + analyzer), `detection/` (detector, models,
   coordinate mapping), `ui/` (screens, overlay). See README.md.
 
 ## The model
+**Status 2026-11-30:** v2 (YOLOv8n fine-tuned from v1 at 960 px on the user's video labels +
+web photos, `runs/v2_960`, early-stopped at epoch 43). Held-out videos (362 frames), 960 px:
+precision 0.95, recall 0.77, mAP50 0.86 (v1: 0.90 / 0.80 / 0.88 but 2-4x more false boxes).
+In the app at threshold 0.40. Emulator per queen run: ~970 ms at 960 px input, ~435 ms at 640 px.
+APKs for the first phone test: `debug/find-queen-v2-960.apk`, `debug/find-queen-v2-640.apk`;
+assets hold the 960 one. Next: measure `queen_ms` on the N10 and choose 960/640 (or 768/tiling).
+
 **Status 2026-10-19:** first queen detector v1 (YOLOv8n, 416 px, `tools/queen_detector/`,
 web data from Roboflow, see its README). On unseen web close-ups: queen recall 0.81,
 precision 0.81. On the 12-min inspection video: 0 real queens, 4 false boxes at 640 px.
@@ -153,6 +169,27 @@ labelled photos of hive frames (Roboflow / CVAT for labelling; MediaPipe Model
 Maker or YOLO → TFLite with metadata for training/export). Queens are small and
 surrounded by look-alike workers, so favour higher input resolution and recall
 over speed when choosing a model.
+
+## Server this repo runs on (node1)
+Development, data and training live on **node1** (`ssh -p 2211 blagojem@node1.mbg-lab.com`),
+a Supermicro SuperServer 1028GR-TR: 2× Xeon E5-2680 v3 (**48 threads**), **125 GB RAM**,
+~800 GB free disk, Ubuntu 22.04, kernel 5.15, shell **bash** (no zsh setup here).
+- **GPUs** (driver **470**, all `*-470` packages on `apt-mark hold`; newer drivers drop the K80):
+  `nvidia-smi` index 2 = **RTX A4000** 16 GB (training), 0/1/3/4 = Tesla K80 dies (old, side jobs only).
+  Always set `CUDA_DEVICE_ORDER=PCI_BUS_ID`, then `CUDA_VISIBLE_DEVICES=2` for the A4000.
+- **CUDA**: toolkits `/usr/local/cuda-11.4` (gcc-10 + cuDNN 8.2.2, for K80) and `/usr/local/cuda-11.8`
+  (= `/usr/local/cuda`); pick one with `source <dir>/activate.sh`. No CUDA 12 (needs driver ≥525).
+- **Python venvs** in `tools/queen_detector/`: `.venv` (torch 2.7.1+cu118, Ultralytics,
+  yt-dlp; training on the A4000), `.venv-export` (CPU torch, TFLite/LiteRT export),
+  `.venv-k80` (torch 1.12.1+cu113), `.venv-label` (Label Studio).
+- **Use the cores**: CPU-bound work (video decoding, hashing) should run in parallel
+  (`multiprocessing`, ~16 jobs): frame extraction went from ~1 h to 3 min.
+- **sudo** does not work from Claude's shell: write a script the user runs in their own terminal.
+- **No display/browser** on the server: web UIs (Label Studio) bind to localhost and the user
+  opens them from the laptop through an SSH tunnel (`ssh -p 2211 -L 8080:localhost:8080 ...`).
+- Git identity comes from this repo's local config (`blagojemi <milicevic.blagoje@gmail.com>`);
+  there is no global one on node1, so don't unset it.
+- Photos, videos and models stay on node1 (git-ignored under `tools/*/`), never uploaded.
 
 ## Working on this repo
 - Git identity: commit only as `blagojemi <milicevic.blagoje@gmail.com>`

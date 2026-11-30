@@ -61,6 +61,8 @@ dependencies {
     implementation(libs.androidx.camera.view)
 
     implementation(libs.tflite.task.vision)
+    // Plain Interpreter for the YOLO queen detector (its output is decoded in YoloDecoder).
+    implementation(libs.tflite)
 
     testImplementation(libs.junit)
 }

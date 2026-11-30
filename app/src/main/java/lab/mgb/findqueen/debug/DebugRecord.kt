@@ -28,6 +28,10 @@ data class DebugRecord(
     /** Bee score of the whole frame and of its centre crop; [beeScore] is the higher one. */
     val fullScore: Float? = null,
     val cropScore: Float? = null,
+    /** Queen boxes found, the best box's score and the detector's time; null if it did not run. */
+    val queens: Int? = null,
+    val queenScore: Float? = null,
+    val queenMs: Long? = null,
 ) {
     fun toCsvLine(): String = listOf(
         tMs.toString(),
@@ -45,11 +49,14 @@ data class DebugRecord(
         thumb.orEmpty(),
         fullScore?.let { "%.3f".format(Locale.US, it) }.orEmpty(),
         cropScore?.let { "%.3f".format(Locale.US, it) }.orEmpty(),
+        queens?.toString().orEmpty(),
+        queenScore?.let { "%.3f".format(Locale.US, it) }.orEmpty(),
+        queenMs?.toString().orEmpty(),
     ).joinToString(",")
 
     companion object {
         const val CSV_HEADER =
             "t_ms,fps,width,height,rotation,brightness,sharpness,problem,bee_score,outcome,stats_ms,bee_ms,thumb," +
-                "full_score,crop_score"
+                "full_score,crop_score,queens,queen_score,queen_ms"
     }
 }
