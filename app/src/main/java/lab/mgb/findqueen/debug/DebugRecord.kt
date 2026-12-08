@@ -34,6 +34,9 @@ data class DebugRecord(
     val queenMs: Long? = null,
     /** Queens shown after confirming across frames (QueenTracker); null without a queen model. */
     val queensShown: Int? = null,
+    /** Queen boxes the crop classifier accepted and its time; null if it did not run. */
+    val queensKept: Int? = null,
+    val cropMs: Long? = null,
 ) {
     fun toCsvLine(): String = listOf(
         tMs.toString(),
@@ -55,11 +58,13 @@ data class DebugRecord(
         queenScore?.let { "%.3f".format(Locale.US, it) }.orEmpty(),
         queenMs?.toString().orEmpty(),
         queensShown?.toString().orEmpty(),
+        queensKept?.toString().orEmpty(),
+        cropMs?.toString().orEmpty(),
     ).joinToString(",")
 
     companion object {
         const val CSV_HEADER =
             "t_ms,fps,width,height,rotation,brightness,sharpness,problem,bee_score,outcome,stats_ms,bee_ms,thumb," +
-                "full_score,crop_score,queens,queen_score,queen_ms,queens_shown"
+                "full_score,crop_score,queens,queen_score,queen_ms,queens_shown,queens_kept,crop_ms"
     }
 }

@@ -58,6 +58,7 @@ import lab.mgb.findqueen.camera.LiveResult
 import lab.mgb.findqueen.debug.DebugLog
 import lab.mgb.findqueen.debug.DebugSession
 import lab.mgb.findqueen.detection.BeeChecker
+import lab.mgb.findqueen.detection.QueenClassifier
 import lab.mgb.findqueen.detection.QueenDetector
 import java.util.Locale
 
@@ -122,6 +123,8 @@ fun ScanScreen() {
     DisposableEffect(beeChecker) { onDispose { beeChecker?.close() } }
     val queenDetector = remember { QueenDetector.create(context) }
     DisposableEffect(queenDetector) { onDispose { queenDetector?.close() } }
+    val queenClassifier = remember { QueenClassifier.create(context) }
+    DisposableEffect(queenClassifier) { onDispose { queenClassifier?.close() } }
     var lastQueenBuzz by remember { mutableStateOf(0L) }
     val vibrator = remember { context.vibrator() }
 
@@ -138,9 +141,9 @@ fun ScanScreen() {
     DisposableEffect(tone) { onDispose { tone?.release() } }
     val beepGate = remember { BeepGate() }
 
-    val analyzer = remember(beeChecker, queenDetector) {
+    val analyzer = remember(beeChecker, queenDetector, queenClassifier) {
         val main = ContextCompat.getMainExecutor(context)
-        BeeAnalyzer(beeChecker, queenDetector) { result ->
+        BeeAnalyzer(beeChecker, queenDetector, queenClassifier) { result ->
             main.execute {
                 if (!running) return@execute
                 latest = result
@@ -173,6 +176,9 @@ fun ScanScreen() {
                 "queen_start_score" to QueenTracker.START_SCORE,
                 "queen_confirm_hits" to QueenTracker.CONFIRM_HITS,
                 "queen_threads" to QueenDetector.THREADS,
+                "crop_model" to if (queenClassifier != null) QueenClassifier.MODEL_FILE else "missing",
+                "crop_input" to (queenClassifier?.inputSize ?: 0),
+                "crop_threshold" to QueenClassifier.THRESHOLD,
                 "camera_resolution" to "${resolution.name} ${resolution.width}x${resolution.height}",
                 "crop_fraction" to BeeChecker.CROP_FRACTION,
                 "bees_above" to BeeVerdict.BEES_ABOVE,

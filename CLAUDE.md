@@ -184,15 +184,18 @@ still ~900 ms): the queen was on screen ~16–25 s; the one confirmed box (19 s)
 **wrong place** (user), the near-queen boxes at 23–25 s (41–51 %) were not confirmed. The
 debug log doesn't record box positions, so misses can't be checked from the log alone.
 
-**Crop classifier crop_v1 (2026-12-08, not in the app yet):** second stage that checks each
-detector box on a full-resolution crop (1.5× the box, 128 px), where the pointed abdomen tip is
-visible. `mine_candidates.py` ran v2 (conf ≥ 0.2) over the 4080 labelled video frames: 3989 hits on
-the queen, 408 boxes elsewhere (drones / big workers, 289 at ≥ 0.25). `train_crop_classifier.py`:
-YOLOv8n-cls, max 80 queens per video + the look-alikes ×3 jittered, split by video (val: v2 holdout
-+ FfKtZnev2i4, tqQ1e5CKEls). Val (350 queens, 91 look-alikes): at p(queen) ≥ 0.5 keeps 96 % of
-queens and drops 74 % of look-alikes (77 % of those at ≥ 0.25); at 0.7: 92 % / 84 % (87 %).
-Small val set and none of the user's own Carnica footage. Model `runs/crop_v1/weights/best.pt`.
-Next: TFLite export, run it in the app on each candidate before `QueenTracker`, phone test.
+**Crop classifier (2026-12-08, in the app, first phone test pending):** second stage that checks
+each detector box on a crop of the full camera frame (1.5× the box, 128 px, `analysis/QueenCrop.kt`,
+`detection/QueenClassifier.kt`, `assets/queen_classifier.tflite`), where the pointed abdomen tip is
+visible; only boxes with p(queen) ≥ 0.70 reach `QueenTracker`. Debug log: `queens_kept`, `crop_ms`.
+`mine_candidates.py` ran v2 (conf ≥ 0.2) over the 4080 labelled video frames: 3989 hits on the queen,
+408 boxes elsewhere (drones / big workers, 289 at ≥ 0.25). `train_crop_classifier.py`: YOLOv8n-cls,
+max 80 queens per video + the look-alikes ×3 jittered, split by video (val: v2 holdout +
+FfKtZnev2i4, tqQ1e5CKEls). crop_v2 (in the app) is phone-sized: each frame is shrunk so its queen is
+45–110 px as in the N10's 1200×1600 frames (the videos have 81–283 px queens). Val (350 queens,
+91 look-alikes) at 0.70 with the queen at 50 / 75 / 100 px: keeps 92 / 97 / 97 % of queens, drops
+77 / 67 / 65 % of look-alikes. (crop_v1, full-detail crops: 92 % / 84 % at 0.70, but not phone-like.)
+Small val set and none of the user's own Carnica footage. Next: phone test, check `crop_ms`.
 
 **Status 2026-10-19:** first queen detector v1 (YOLOv8n, 416 px, `tools/queen_detector/`,
 web data from Roboflow, see its README). On unseen web close-ups: queen recall 0.81,
