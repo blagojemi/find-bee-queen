@@ -27,6 +27,7 @@ Tips
 
 Free and open source, non-commercial: https://github.com/blagojemi/find-bee-queen
 Training data credits: https://github.com/blagojemi/find-bee-queen/blob/main/CREDITS.md
+Screenshots show footage by Weekend Beekeeper and world of bees (YouTube, CC BY).
 
 ## Category
 Tools (alternative: Education)
@@ -54,3 +55,13 @@ No ads.
 ## Release notes (beta 0.1.0)
 First test version: live bee check and queen detection with a second check that confirms each
 queen before showing her.
+
+## Graphics (this folder)
+- `icon-512.png`: app icon, 512×512.
+- `feature-1024x500.png`: feature graphic.
+- `phone-1.png` … `phone-4.png`: phone screenshots, 1200×2400 (the emulator's 1080×2400 padded to
+  Play's 2:1 limit). Start, Settings, scanning, queen found.
+
+The camera pictures in `feature-1024x500.png`, `phone-3.png` and `phone-4.png` come from CC BY
+videos; keep the credit line in the full description:
+"Screenshots show footage by Weekend Beekeeper and world of bees (YouTube, CC BY)."
