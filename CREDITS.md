@@ -3,7 +3,7 @@
 The models in `app/src/main/assets/` were trained on the material below. Thank you to everyone who
 shared it. Licences: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) (YouTube Creative Commons),
-[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), CC BY-SA as noted.
+[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/); the bee-check photos also CC BY-SA, CC0 and public domain as noted.
 
 ## Queen detector (`queen_detector.tflite`) and crop classifier (`queen_classifier.tflite`)
 
@@ -33,32 +33,11 @@ shared it. Licences: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
 | [Bienen-Königin beim Eierlegen](https://www.youtube.com/watch?v=Et1yaCX3qtg) | world of bees | CC BY |
 | [Odvojak sa uspešno sparenom maticom](https://www.youtube.com/watch?v=MHDjk2BQm9k) | Dragan Djordjevic (beekeeping) | CC BY |
 | [Queen Bee](https://commons.wikimedia.org/wiki/File:Queen_Bee.webm) | OakleyOriginals | CC BY 2.0 |
-| [Queen honey bee laying eggs](https://commons.wikimedia.org/wiki/File:Queen_honey_bee_laying_eggs.webm) | Ask a Biologist | CC BY-SA 3.0 |
 | [Queen Bee Mother](https://www.youtube.com/watch?v=_G73kNpp-ME) | Momchil Dishev | CC BY |
 | [Queen Honey Bee being Groomed, Fed and Laying an Egg](https://www.youtube.com/watch?v=bHdm5NrvMyg) | The Bush Bee Man | CC BY |
 | [Found The Queen](https://www.youtube.com/watch?v=q0TTh80xm5k) | Brandon Moore | CC BY |
 | [Inspecting this season's swarms and marking the queens with Dr. Lin Chia-Hua](https://www.youtube.com/watch?v=tqQ1e5CKEls) | Weekend Beekeeper | CC BY |
 | [Beekeeping, Day 110, "Finding And Marking The Green Queen"](https://www.youtube.com/watch?v=ucICJ4CSpJE) | Mind Your Own Beeswax | CC BY |
-
-### Videos under the standard YouTube licence
-
-The current models were also trained on frames of these videos, which are **not** openly licensed.
-They will be left out of the training data before any public release of the app.
-
-| Video | Author |
-|---|---|
-| [Königin finden Trick](https://www.youtube.com/watch?v=-C9mi1AKd-k) | BieVital - Regenerative Beekeeping |
-| [QUEEN SPOTTING CHALLENGE #2 / Can You Find the Queen Bee?](https://www.youtube.com/watch?v=Bgq093-lix8) | BEEKEEPING NATURALLY! |
-| [Queen Spotting #1 / Try to Find Queen Bee!](https://www.youtube.com/watch?v=FfKtZnev2i4) | BEEKEEPING NATURALLY! |
-| [Challenge Round of Play Find the Queen Bee!](https://www.youtube.com/watch?v=HptUOseg-XU) | Angela's Bee Stuff |
-| [QUEEN SPOTTING #7 ~ Find the Queen Bee](https://www.youtube.com/watch?v=OQpT_5aczbY) | BEEKEEPING NATURALLY! |
-| [Can you find the queen bee.](https://www.youtube.com/watch?v=Q-iJWYEpeTU) | Kentucky Bee Man Honey Co. |
-| [SPOT THE QUEEN! - BEEKEEPING CHALLENGE!](https://www.youtube.com/watch?v=XqsVEQueczk) | Energyhill's Bees |
-| [Как быстро найти матку](https://www.youtube.com/watch?v=bmaV0luDo9s) | Простое пчеловодство |
-| [Queen Spotting #8 / Try to Find the Queen Bee!](https://www.youtube.com/watch?v=kEltICQnp74) | BEEKEEPING NATURALLY! |
-| [Play Find The Queen! Practice your queen spotting skills](https://www.youtube.com/watch?v=rVQ0j-lprmU) | Angela's Bee Stuff |
-| [NEW queen spotting!](https://www.youtube.com/watch?v=tEF_t2lbyoc) | Flow Hive |
-| [QUEEN SPOTTING CHALLENGE #5 - Find the Queen Honey Bee](https://www.youtube.com/watch?v=vSVkMQh3dUw) | BEEKEEPING NATURALLY! |
 
 ## Bee check (`bee_check.tflite`)
 

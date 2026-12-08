@@ -34,14 +34,15 @@ app/src/main/assets/queen_detector.tflite   ← not committed yet, add your mode
 ```
 
 ## Model
-Put a TFLite object-detection model **with metadata** at
-`app/src/main/assets/queen_detector.tflite`. It needs a `queen` label (other labels
-such as `worker` or `drone` are ignored). Without the model the app still runs and
-shows the camera with a "No model" status.
+Three TFLite models in `app/src/main/assets/` (all optional; without the queen detector the app
+still shows the camera and says "No model"):
+- `bee_check.tflite`: bees / no bees on the whole frame (`tools/bee_check/`).
+- `queen_detector.tflite`: YOLOv8n, single class `queen`, 960 px input (`tools/queen_detector/`).
+- `queen_classifier.tflite`: queen / not queen on a crop around each detector box.
 
-To train one, label queen bees on frame photos (Roboflow, CVAT, …) and then either
-- train with MediaPipe Model Maker and export it to TFLite (metadata is included), or
-- train YOLO and export it to TFLite, then attach metadata with `tflite_support`.
+The queen models are trained only on openly licensed data (Roboflow CC BY 4.0 datasets and
+CC BY videos, see [CREDITS.md](CREDITS.md)); videos under other licences are listed in
+`tools/queen_detector/not_open_videos.txt` and left out with `--exclude-file`.
 
 ## Build
 ```bash

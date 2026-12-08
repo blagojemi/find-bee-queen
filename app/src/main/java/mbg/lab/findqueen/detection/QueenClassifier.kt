@@ -76,11 +76,12 @@ class QueenClassifier private constructor(private val interpreter: Interpreter) 
         /** Class order of the training folders: not_queen, queen. */
         private const val QUEEN_INDEX = 1
         /**
-         * Boxes below this are dropped before QueenTracker. crop_v2 on held-out videos, crops
-         * shrunk to phone detail (queen 50 / 75 / 100 px): keeps 92 / 97 / 97 % of queens,
-         * drops 77 / 67 / 65 % of look-alikes.
+         * Boxes below this are dropped before QueenTracker. crop_clean (open-licence data only) on
+         * held-out videos, crops shrunk to phone detail (queen 50 / 75 / 100 px): keeps 87 / 96 / 97 %
+         * of queens, drops 73 / 62 / 44 % of look-alikes. 0.5 rather than 0.7, which loses 17 % of
+         * 50 px queens.
          */
-        const val THRESHOLD = 0.7f
+        const val THRESHOLD = 0.5f
         const val THREADS = 2
 
         /** Returns null if the model asset is missing or cannot be loaded: boxes then pass unchecked. */

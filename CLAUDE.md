@@ -199,7 +199,7 @@ FfKtZnev2i4, tqQ1e5CKEls). crop_v2 (in the app) is phone-sized: each frame is sh
 77 / 67 / 65 % of look-alikes. (crop_v1, full-detail crops: 92 % / 84 % at 0.70, but not phone-like.)
 Small val set and none of the user's own Carnica footage. Next: phone test, check `crop_ms`.
 
-**Open-licence retrain (2026-12-08, not in the app, user to decide):** `not_open_videos.txt` lists the
+**Open-licence retrain (2026-12-08, in the app since 2026-12-08: v2c_960 + crop_clean at 0.5, replacing v2 + crop_v2):** `not_open_videos.txt` lists the
 12 standard-licence YouTube videos + the CC BY-SA Wikimedia one; `build_v2_dataset.py` /
 `train_crop_classifier.py --exclude-file not_open_videos.txt` leave them out of training (held-out
 ones stay for evaluation). Train then has 1802 instead of 3718 video frames and no no-queen frames.
