@@ -3,6 +3,12 @@
 Android app that spots the **queen bee** on a hive frame through the phone camera,
 in real time, on the device.
 
+![Start screen, Settings, scanning a frame with bees, queen found](docs/screenshots.jpg)
+
+Start screen · Settings (camera resolution, debug log) · bees found, looking for the queen ·
+queen confirmed (amber border, box with score, the phone vibrates). Emulator, camera fed from a
+video; the camera image is blurred here.
+
 ## Stack
 - Kotlin, Jetpack Compose (Material 3)
 - CameraX: preview plus `ImageAnalysis` frames
