@@ -78,9 +78,8 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
 
-    implementation(libs.tflite.task.vision)
-    // Plain Interpreter for the YOLO queen detector (its output is decoded in YoloDecoder).
-    implementation(libs.tflite)
+    // LiteRT (TFLite) Interpreter for all three models; 1.4.x native libs are 16 KB aligned.
+    implementation(libs.litert)
 
     testImplementation(libs.junit)
 }

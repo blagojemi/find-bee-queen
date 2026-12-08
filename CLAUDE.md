@@ -154,10 +154,12 @@ crash file. The user must tick Debug before a test run whose logs are wanted.
 - Kotlin, Jetpack Compose (Material 3), single activity.
 - CameraX `Preview` + `ImageAnalysis` (`STRATEGY_KEEP_ONLY_LATEST`).
 - Queen detector: YOLOv8 (Ultralytics) exported to TFLite, run with the plain TFLite
-  `Interpreter` (`org.tensorflow:tensorflow-lite`) in
+  `Interpreter` (LiteRT `com.google.ai.edge.litert:litert` 1.4.x, same `org.tensorflow.lite` API) in
   `app/src/main/assets/queen_detector.tflite`, single class `queen`. Changed 2026-11-28
   from the Task Vision `ObjectDetector`: the YOLO export has no post-processing or
-  metadata the Task Library can read. The bee check still uses Task Vision `ImageClassifier`.
+  metadata the Task Library can read. Since 2026-12-08 the bee check uses the `Interpreter` too
+  (Task Vision and TFLite 2.16 dropped: their native libs are not 16 KB aligned, which Play
+  requires from 2027-02-01; LiteRT 1.4.x is).
 - minSdk 26, target/compile SDK 36 (since 2026-12-08, AGP 8.9.3), JDK 17, package `mbg.lab.findqueen`.
 - Code layout: `camera/` (preview + analyzer), `detection/` (detector, models,
   coordinate mapping), `ui/` (screens, overlay). See README.md.

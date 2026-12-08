@@ -18,7 +18,7 @@ Training data and its licences: [CREDITS.md](CREDITS.md). Privacy: [PRIVACY.md](
 ## Stack
 - Kotlin, Jetpack Compose (Material 3)
 - CameraX: preview plus `ImageAnalysis` frames
-- TensorFlow Lite: YOLOv8 queen detector and crop classifier (`Interpreter`), bee check (Task Vision `ImageClassifier`), all on-device
+- LiteRT (TensorFlow Lite) `Interpreter`: YOLOv8 queen detector, crop classifier and bee check, all on-device
 - minSdk 26, target/compile SDK 36, AGP 8.9, Gradle 8.11 (wrapper), JDK 17
 
 ## Layout
