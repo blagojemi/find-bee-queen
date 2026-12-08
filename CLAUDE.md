@@ -178,13 +178,21 @@ training): the real queen got a box at 47 %, but 3 other boxes (drones / big wor
 were confirmed too, two scoring higher than her. Tracking doesn't help: a still drone is found
 in the same place every time. User's cue: the queen's abdomen ends in a **pointed tip**, the
 look-alikes' are clearly **rounded**; at 960 px input that tip is only a few pixels.
-Ideas, not started: crop classifier (queen / not queen) on full-resolution crops of each
-candidate, trained on labelled queens + detector boxes elsewhere on labelled frames
-(`tools/queen_detector/mine_candidates.py`, written, not run); drone class; own Carnica footage.
+Other ideas, not started: drone class; own Carnica footage.
 Second run the same day (video playing, camera Highest → 1200×1600 on the N10, queen check
 still ~900 ms): the queen was on screen ~16–25 s; the one confirmed box (19 s) was on the
 **wrong place** (user), the near-queen boxes at 23–25 s (41–51 %) were not confirmed. The
 debug log doesn't record box positions, so misses can't be checked from the log alone.
+
+**Crop classifier crop_v1 (2026-12-08, not in the app yet):** second stage that checks each
+detector box on a full-resolution crop (1.5× the box, 128 px), where the pointed abdomen tip is
+visible. `mine_candidates.py` ran v2 (conf ≥ 0.2) over the 4080 labelled video frames: 3989 hits on
+the queen, 408 boxes elsewhere (drones / big workers, 289 at ≥ 0.25). `train_crop_classifier.py`:
+YOLOv8n-cls, max 80 queens per video + the look-alikes ×3 jittered, split by video (val: v2 holdout
++ FfKtZnev2i4, tqQ1e5CKEls). Val (350 queens, 91 look-alikes): at p(queen) ≥ 0.5 keeps 96 % of
+queens and drops 74 % of look-alikes (77 % of those at ≥ 0.25); at 0.7: 92 % / 84 % (87 %).
+Small val set and none of the user's own Carnica footage. Model `runs/crop_v1/weights/best.pt`.
+Next: TFLite export, run it in the app on each candidate before `QueenTracker`, phone test.
 
 **Status 2026-10-19:** first queen detector v1 (YOLOv8n, 416 px, `tools/queen_detector/`,
 web data from Roboflow, see its README). On unseen web close-ups: queen recall 0.81,
