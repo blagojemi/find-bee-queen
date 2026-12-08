@@ -13,6 +13,8 @@ by Weekend Beekeeper; the queen (dark Carnica, marked with a blue dot) from
 ["Bienen-Königin beim Eierlegen"](https://www.youtube.com/watch?v=Et1yaCX3qtg&t=63s) by world of bees,
 zoomed in around her.
 
+Training data and its licences: [CREDITS.md](CREDITS.md). Privacy: [PRIVACY.md](PRIVACY.md).
+
 ## Stack
 - Kotlin, Jetpack Compose (Material 3)
 - CameraX: preview plus `ImageAnalysis` frames
