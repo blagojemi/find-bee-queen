@@ -24,7 +24,7 @@ FQ_LOCAL_DIR="${FQ_LOCAL_DIR:-$HOME/Downloads/find-queen-apk}"
 ANDROID_USER="${ANDROID_USER:-0}"
 APK_ARG="${1:-app/build/outputs/apk/debug/app-debug.apk}"
 SERIAL="${2:-${ANDROID_SERIAL:-}}"
-PKG="lab.mgb.findqueen"
+PKG="mbg.lab.findqueen"
 ACTIVITY=".MainActivity"
 
 die() { echo "ERROR: $*" >&2; exit 1; }

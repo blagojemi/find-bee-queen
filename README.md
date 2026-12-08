@@ -23,7 +23,7 @@ Training data and its licences: [CREDITS.md](CREDITS.md). Privacy: [PRIVACY.md](
 
 ## Layout
 ```
-app/src/main/java/lab/mgb/findqueen/
+app/src/main/java/mbg/lab/findqueen/
 ├── MainActivity.kt
 ├── analysis/    FrameStats + FrameReport (step 1), BeeVerdict (step 2 decision)
 ├── camera/      CameraPreview, FrameGrabber (Start → one frame), QueenAnalyzer (live)

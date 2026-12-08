@@ -22,7 +22,7 @@ FQ_SERVER="${FQ_SERVER:-}"
 FQ_SSH_PORT="${FQ_SSH_PORT:-22}"
 FQ_LOG_ROOT="${FQ_LOG_ROOT:-$HOME/Downloads/find-queen-logs}"
 REMOTE_DIR="${FQ_REMOTE_LOG_DIR:-${FQ_REPO:-}/debug/find-queen-logs}"
-PKG="lab.mgb.findqueen"
+PKG="mbg.lab.findqueen"
 # "FindQueen:I" already includes E. Do not add "FindQueen:E": a second rule for the same tag
 # replaces the first, so only E lines would be kept.
 FILTER=(-v epoch -s FindQueen:I)

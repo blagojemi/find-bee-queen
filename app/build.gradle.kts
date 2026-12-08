@@ -13,11 +13,11 @@ val uploadProps = Properties().apply {
 }
 
 android {
-    namespace = "lab.mgb.findqueen"
+    namespace = "mbg.lab.findqueen"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "lab.mgb.findqueen"
+        applicationId = "mbg.lab.findqueen"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

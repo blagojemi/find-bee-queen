@@ -123,7 +123,7 @@ crash file. The user must tick Debug before a test run whose logs are wanted.
   `CRASH,...` (error level). Collect with `adb logcat -v epoch -s FindQueen:I`.
 - **Files** in app storage `files/debug/<id>/`: `session.txt`, `frames.csv`,
   240×320 `thumb_<t_ms>.jpg` once a second (max 600), `crash_<time>.txt`; last 5
-  sessions kept. Pull with `adb exec-out run-as lab.mgb.findqueen tar cf -
+  sessions kept. Pull with `adb exec-out run-as mbg.lab.findqueen tar cf -
   files/debug` (debug builds only). Files are the complete copy: the phone's
   logcat buffer only holds ~1–2 min unless enlarged (`adb logcat -G 16M`).
 
@@ -158,7 +158,7 @@ crash file. The user must tick Debug before a test run whose logs are wanted.
   `app/src/main/assets/queen_detector.tflite`, single class `queen`. Changed 2026-11-28
   from the Task Vision `ObjectDetector`: the YOLO export has no post-processing or
   metadata the Task Library can read. The bee check still uses Task Vision `ImageClassifier`.
-- minSdk 26, target/compile SDK 36 (since 2026-12-08, AGP 8.9.3), JDK 17, package `lab.mgb.findqueen`.
+- minSdk 26, target/compile SDK 36 (since 2026-12-08, AGP 8.9.3), JDK 17, package `mbg.lab.findqueen`.
 - Code layout: `camera/` (preview + analyzer), `detection/` (detector, models,
   coordinate mapping), `ui/` (screens, overlay). See README.md.
 

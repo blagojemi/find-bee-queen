@@ -75,7 +75,7 @@ $FF -c:v libdav1d -i in.mp4 -an -vf scale=1280:-2 -c:v libx264 -crf 23 out.mp4
 
 ## Tuning
 - Thresholds: `BEES_ABOVE` / `NO_BEES_BELOW` in
-  `app/src/main/java/lab/mgb/findqueen/analysis/BeeVerdict.kt`.
+  `app/src/main/java/mbg/lab/findqueen/analysis/BeeVerdict.kt`.
 - Frame quality gate (skips dark/blurry frames before the model runs):
-  `app/src/main/java/lab/mgb/findqueen/analysis/FrameStats.kt`.
+  `app/src/main/java/mbg/lab/findqueen/analysis/FrameStats.kt`.
 - If the app is wrong on a photo, take a similar photo, add it to the right folder and retrain.
