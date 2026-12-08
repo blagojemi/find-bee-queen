@@ -7,9 +7,11 @@ in real time, on the device.
 
 Start screen · Settings (camera resolution, debug log) · bees found, looking for the queen ·
 queen confirmed (amber border, box with score, the phone vibrates). Emulator, camera fed from
-["Bienen-Königin beim Eierlegen"](https://www.youtube.com/watch?v=Et1yaCX3qtg&t=67s) by world of bees,
-licensed [CC BY](https://creativecommons.org/licenses/by/3.0/): a dark Carnica queen, marked with a
-blue dot (the emulator turns the picture by 90°).
+videos licensed [CC BY](https://creativecommons.org/licenses/by/3.0/): scanning from
+["Inspecting this season's swarms and marking the queens with Dr. Lin Chia-Hua"](https://www.youtube.com/watch?v=tqQ1e5CKEls&t=64s)
+by Weekend Beekeeper; the queen (dark Carnica, marked with a blue dot) from
+["Bienen-Königin beim Eierlegen"](https://www.youtube.com/watch?v=Et1yaCX3qtg&t=63s) by world of bees,
+zoomed in around her.
 
 ## Stack
 - Kotlin, Jetpack Compose (Material 3)
