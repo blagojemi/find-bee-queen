@@ -52,14 +52,23 @@ def queen_scale(queen_px, target):
     return min(1.0, target / queen_px)
 
 
+def read_ids(path):
+    if not path:
+        return set()
+    return {l.strip() for l in open(path) if l.strip() and not l.startswith("#")}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--val", default="ucICJ4CSpJE,OQpT_5aczbY,q0TTh80xm5k,FfKtZnev2i4,tqQ1e5CKEls")
     ap.add_argument("--imgsz", type=int, default=128)
     ap.add_argument("--epochs", type=int, default=60)
     ap.add_argument("--name", default="crop_v2")
+    ap.add_argument("--exclude-file", help="video ids (one per line, # comments) kept out of training, "
+                    "e.g. not_open_videos.txt; their val crops stay for comparison")
     args = ap.parse_args()
     val_videos = set(args.val.split(","))
+    exclude = read_ids(args.exclude_file)
     random.seed(0)
 
     rows = list(csv.DictReader(open("queen_data/candidates/candidates.csv")))
@@ -89,6 +98,8 @@ def main():
         img = Image.open(VF / file).convert("RGB")
         for j, (cls, r) in enumerate(items):
             split = "val" if r["video"] in val_videos else "train"
+            if split == "train" and r["video"] in exclude:
+                continue
             box = [float(r[k]) for k in ("x1", "y1", "x2", "y2")]
             copies = 1 if split == "val" else NEG_REPEAT if cls == "not_queen" else QUEEN_REPEAT
             for c in range(copies):

@@ -1,0 +1,17 @@
+# Videos whose licence does not allow reuse in a published model (see CREDITS.md).
+# build_v2_dataset.py / train_crop_classifier.py --exclude-file not_open_videos.txt leave them out of training.
+# Standard YouTube licence
+vSVkMQh3dUw
+kEltICQnp74
+XqsVEQueczk
+bmaV0luDo9s
+-C9mi1AKd-k
+OQpT_5aczbY
+Bgq093-lix8
+FfKtZnev2i4
+tEF_t2lbyoc
+HptUOseg-XU
+rVQ0j-lprmU
+Q-iJWYEpeTU
+# CC BY-SA 3.0 (share-alike)
+Queen_honey_bee_laying_eggs.webm

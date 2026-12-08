@@ -199,6 +199,15 @@ FfKtZnev2i4, tqQ1e5CKEls). crop_v2 (in the app) is phone-sized: each frame is sh
 77 / 67 / 65 % of look-alikes. (crop_v1, full-detail crops: 92 % / 84 % at 0.70, but not phone-like.)
 Small val set and none of the user's own Carnica footage. Next: phone test, check `crop_ms`.
 
+**Open-licence retrain (2026-12-08, not in the app, user to decide):** `not_open_videos.txt` lists the
+12 standard-licence YouTube videos + the CC BY-SA Wikimedia one; `build_v2_dataset.py` /
+`train_crop_classifier.py --exclude-file not_open_videos.txt` leave them out of training (held-out
+ones stay for evaluation). Train then has 1802 instead of 3718 video frames and no no-queen frames.
+Same held-out 362 frames: v2c_960 P 0.93 / R 0.84 / mAP50 0.91 (v2: 0.95 / 0.77 / 0.86); at conf 0.40
+it finds 292 queens with 14 false boxes (v2: 258, 4). crop_clean at 0.70, queen 50 / 75 / 100 px:
+keeps 83 / 94 / 96 % of queens, drops 74 / 71 / 54 % of look-alikes (crop_v2: 92 / 97 / 97, 77 / 67 / 65).
+Models: `runs/v2c_960`, `runs/crop_clean` (TFLite exported).
+
 **Status 2026-10-19:** first queen detector v1 (YOLOv8n, 416 px, `tools/queen_detector/`,
 web data from Roboflow, see its README). On unseen web close-ups: queen recall 0.81,
 precision 0.81. On the 12-min inspection video: 0 real queens, 4 false boxes at 640 px.

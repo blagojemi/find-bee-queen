@@ -35,14 +35,20 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--holdout", default="ucICJ4CSpJE,OQpT_5aczbY,q0TTh80xm5k",
                     help="comma list of video ids kept out of training")
+    ap.add_argument("--exclude-file", help="video ids (one per line, # comments) left out of train, "
+                    "e.g. not_open_videos.txt; held-out ones stay in real for comparison")
+    ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
     holdout = set(args.holdout.split(","))
+    exclude = {l.strip() for l in open(args.exclude_file) if l.strip() and not l.startswith("#")} \
+        if args.exclude_file else set()
+    out = Path(args.out)
 
-    if OUT.exists():
-        shutil.rmtree(OUT)
+    if out.exists():
+        shutil.rmtree(out)
     dirs = {}
     for split in ("train", "real", "webval", "webtest"):
-        dirs[split] = (OUT / "images" / split, OUT / "labels" / split)
+        dirs[split] = (out / "images" / split, out / "labels" / split)
         for d in dirs[split]:
             d.mkdir(parents=True)
     n = {k: 0 for k in ("web", "video", "video_real", "p3", "neg")}
@@ -63,6 +69,8 @@ def main():
         if r["video"] in holdout:
             link(src, *dirs["real"], f"vid_{src.name}", lines)
             n["video_real"] += 1
+        elif r["video"] in exclude:
+            continue
         elif r["kind"] == "neg":
             link(src, *dirs["train"], f"neg_{src.name}", [])
             n["neg"] += 1
@@ -73,7 +81,7 @@ def main():
 
     for task in json.load(open(P3[-1])) if P3 else []:
         done = [a for a in task["annotations"] if not a.get("was_cancelled") and a["result"]]
-        if not done or task["data"]["video"] in holdout:
+        if not done or task["data"]["video"] in holdout | exclude:
             continue
         src = ROOT / task["data"]["image"].split("d=", 1)[1]
         lines = []
@@ -87,11 +95,11 @@ def main():
             link(src, *dirs["train"], f"p3_{src.stem}_r{i}{src.suffix}", lines)
         n["p3"] += 1
 
-    (OUT / "data.yaml").write_text(
-        f"path: {OUT.resolve()}\ntrain: images/train\nval: images/real\ntest: images/webtest\n"
+    (out / "data.yaml").write_text(
+        f"path: {out.resolve()}\ntrain: images/train\nval: images/real\ntest: images/webtest\n"
         "names:\n  0: queen\n")
-    (OUT / "webval.yaml").write_text(
-        f"path: {OUT.resolve()}\ntrain: images/train\nval: images/webval\nnames:\n  0: queen\n")
+    (out / "webval.yaml").write_text(
+        f"path: {out.resolve()}\ntrain: images/train\nval: images/webval\nnames:\n  0: queen\n")
     print(f"train: {n['web']} web + {n['video']} video frames x{REPEAT} + {n['p3']} still frames x{REPEAT} "
           f"+ {n['neg']} negatives; real (held out {sorted(holdout)}): {n['video_real']}")
     for split in dirs:
