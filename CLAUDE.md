@@ -158,7 +158,7 @@ crash file. The user must tick Debug before a test run whose logs are wanted.
   `app/src/main/assets/queen_detector.tflite`, single class `queen`. Changed 2026-11-28
   from the Task Vision `ObjectDetector`: the YOLO export has no post-processing or
   metadata the Task Library can read. The bee check still uses Task Vision `ImageClassifier`.
-- minSdk 26, target/compile SDK 35, JDK 17, package `lab.mgb.findqueen`.
+- minSdk 26, target/compile SDK 36 (since 2026-12-08, AGP 8.9.3), JDK 17, package `lab.mgb.findqueen`.
 - Code layout: `camera/` (preview + analyzer), `detection/` (detector, models,
   coordinate mapping), `ui/` (screens, overlay). See README.md.
 

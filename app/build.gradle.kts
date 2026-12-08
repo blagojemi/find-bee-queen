@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+}
+
+// Upload key for Google Play, kept outside the repo (see README "Release").
+val uploadProps = Properties().apply {
+    val f = file(System.getenv("FIND_QUEEN_SIGNING") ?: "${System.getProperty("user.home")}/.config/find-queen/upload.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
@@ -16,8 +24,18 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        if (uploadProps.isNotEmpty()) create("upload") {
+            storeFile = file(uploadProps.getProperty("storeFile"))
+            storePassword = uploadProps.getProperty("storePassword")
+            keyAlias = uploadProps.getProperty("keyAlias")
+            keyPassword = uploadProps.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("upload")
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

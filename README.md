@@ -16,8 +16,8 @@ zoomed in around her.
 ## Stack
 - Kotlin, Jetpack Compose (Material 3)
 - CameraX: preview plus `ImageAnalysis` frames
-- TensorFlow Lite Task Vision: `ObjectDetector`, run on-device
-- minSdk 26, target/compile SDK 35, AGP 8.7, Gradle 8.11 (wrapper), JDK 17
+- TensorFlow Lite: YOLOv8 queen detector and crop classifier (`Interpreter`), bee check (Task Vision `ImageClassifier`), all on-device
+- minSdk 26, target/compile SDK 36, AGP 8.9, Gradle 8.11 (wrapper), JDK 17
 
 ## Layout
 ```
@@ -49,3 +49,17 @@ To train one, label queen bees on frame photos (Roboflow, CVAT, …) and then ei
 ./gradlew installDebug
 ```
 Or open the folder in Android Studio.
+
+## Release
+Google Play needs a signed App Bundle. The upload key lives outside the repo, in
+`~/.config/find-queen/upload.properties` (or the file named by `FIND_QUEEN_SIGNING`):
+```properties
+storeFile=/path/to/upload-keystore.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+```bash
+./gradlew bundleRelease   # app/build/outputs/bundle/release/app-release.aab
+```
+Without that file the release build is unsigned. Raise `versionCode` for every upload.
