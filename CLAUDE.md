@@ -198,8 +198,16 @@ Maker or YOLO → TFLite with metadata for training/export). Queens are small an
 surrounded by look-alike workers, so favour higher input resolution and recall
 over speed when choosing a model.
 
-## Server this repo runs on (node1)
-Development, data and training live on **node1** (`ssh -p 2211 blagojem@node1.mbg-lab.com`),
+## Where this repo runs (since 2026-12-03)
+- **node5** (always on, 6 cores, 8 GB RAM, no GPU): main copy. Code, app builds, emulator, labelling and data.
+- **node11** (GPU, usually off): training and model export only. It is started and managed from node5.
+- Train: `~/start-node11.sh`, `~/bee-sync.sh push`, train on node11 over SSH, `~/bee-sync.sh pull`, shut node11 down.
+- **Label Studio** runs in MicroK8s on node5, VPN only, sign-in through Authelia: https://labelqueen.local.mbg-lab.com
+  (scripts use its API token; chart `~/mbg-lab/node5/charts/label-studio`, data in `tools/queen_detector/queen_data/label_studio`).
+- Edit code only on node5. `.venv`, `.venv-export` and `.venv-k80` exist only on node11; `.venv-label` is on both.
+
+### Training server (node11)
+node11 (from node5: `ssh root@192.168.1.11`) is
 a Supermicro SuperServer 1028GR-TR: 2× Xeon E5-2680 v3 (**48 threads**), **125 GB RAM**,
 ~800 GB free disk, Ubuntu 22.04, kernel 5.15, shell **bash** (no zsh setup here).
 - **GPUs** (driver **470**, all `*-470` packages on `apt-mark hold`; newer drivers drop the K80):
@@ -216,8 +224,8 @@ a Supermicro SuperServer 1028GR-TR: 2× Xeon E5-2680 v3 (**48 threads**), **125 
 - **No display/browser** on the server: web UIs (Label Studio) bind to localhost and the user
   opens them from the laptop through an SSH tunnel (`ssh -p 2211 -L 8080:localhost:8080 ...`).
 - Git identity comes from this repo's local config (`blagojemi <milicevic.blagoje@gmail.com>`);
-  there is no global one on node1, so don't unset it.
-- Photos, videos and models stay on node1 (git-ignored under `tools/*/`), never uploaded.
+  there is no global one on node11, so don't unset it.
+- Photos, videos and models stay on node5 and node11 (git-ignored under `tools/*/`), never uploaded.
 
 ## Working on this repo
 - Git identity: commit only as `blagojemi <milicevic.blagoje@gmail.com>`

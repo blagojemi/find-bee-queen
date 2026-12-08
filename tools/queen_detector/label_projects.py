@@ -17,7 +17,7 @@ from pathlib import Path
 
 import requests
 
-URL = os.environ.get("LS_URL", "http://10.8.0.1:8080")  # label_studio.sh binds to WireGuard
+URL = os.environ.get("LS_URL", "https://labelqueen.local.mbg-lab.com")  # MicroK8s on node5, see CLAUDE.md
 CREDS = Path.home() / ".config/find-queen/label_studio.env"
 FRAMES = Path("queen_data/video_frames").resolve()
 
