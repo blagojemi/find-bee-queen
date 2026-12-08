@@ -38,20 +38,28 @@ INSTRUCTIONS = (
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--title", default="Queen: video")
+    ap.add_argument("--only", help="comma list of video ids: add just their clips to the project "
+                    "with this title if it exists (new videos added later)")
     args = ap.parse_args()
     rows = list(csv.DictReader(open(CLIPS / "segments.csv")))
+    if args.only:
+        rows = [r for r in rows if r["video"] in set(args.only.split(","))]
 
     s = requests.Session()
     s.headers["Authorization"] = f"Token {token()}"
-    p = s.post(f"{URL}/api/projects", json={
-        "title": args.title, "label_config": CONFIG, "expert_instruction": INSTRUCTIONS,
-        "show_instruction": True, "show_skip_button": True, "maximum_annotations": 1,
-        "sampling": "Sequential sampling"})
-    p.raise_for_status()
-    pid = p.json()["id"]
-    s.post(f"{URL}/api/storages/localfiles", json={
-        "project": pid, "path": str(CLIPS), "use_blob_urls": False,
-        "title": "clips", "regex_filter": r".*\.mp4"}).raise_for_status()
+    existing = {p["title"]: p["id"] for p in s.get(f"{URL}/api/projects?page_size=100").json()["results"]}
+    if args.only and args.title in existing:
+        pid = existing[args.title]
+    else:
+        p = s.post(f"{URL}/api/projects", json={
+            "title": args.title, "label_config": CONFIG, "expert_instruction": INSTRUCTIONS,
+            "show_instruction": True, "show_skip_button": True, "maximum_annotations": 1,
+            "sampling": "Sequential sampling"})
+        p.raise_for_status()
+        pid = p.json()["id"]
+        s.post(f"{URL}/api/storages/localfiles", json={
+            "project": pid, "path": str(CLIPS), "use_blob_urls": False,
+            "title": "clips", "regex_filter": r".*\.mp4"}).raise_for_status()
     tasks = [{"data": {
         "video": f"/data/local-files/?d=clips/{r['clip']}",
         "info": f"{r['video']}  {int(r['start_s']) // 60}:{int(r['start_s']) % 60:02d}–"
