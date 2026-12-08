@@ -6,8 +6,10 @@ in real time, on the device.
 ![Start screen, Settings, scanning a frame with bees, queen found](docs/screenshots.jpg)
 
 Start screen · Settings (camera resolution, debug log) · bees found, looking for the queen ·
-queen confirmed (amber border, box with score, the phone vibrates). Emulator, camera fed from a
-video; the camera image is blurred here.
+queen confirmed (amber border, box with score, the phone vibrates). Emulator, camera fed from
+["Inspecting this season's swarms and marking the queens with Dr. Lin Chia-Hua"](https://www.youtube.com/watch?v=tqQ1e5CKEls&t=64s)
+by Weekend Beekeeper, licensed [CC BY](https://creativecommons.org/licenses/by/3.0/); a video the
+queen classifier was not trained on.
 
 ## Stack
 - Kotlin, Jetpack Compose (Material 3)
