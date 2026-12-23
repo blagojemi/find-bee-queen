@@ -225,7 +225,7 @@ over speed when choosing a model.
 - **node11** (GPU, usually off): training and model export only. It is started and managed from node5.
 - Train: `~/start-node11.sh`, `~/bee-sync.sh push`, train on node11 over SSH, `~/bee-sync.sh pull`, shut node11 down.
 - **Label Studio** runs in MicroK8s on node5, VPN only, sign-in through Authelia: https://labelqueen.local.mbg-lab.com
-  (scripts use its API token; chart `~/mbg-lab/node5/charts/label-studio`, data in `tools/queen_detector/queen_data/label_studio`).
+  (scripts use its API token; chart `~/mbg-lab/node5-microk8s/charts/label-studio`, data in `tools/queen_detector/queen_data/label_studio`).
 - Edit code only on node5. `.venv`, `.venv-export` and `.venv-k80` exist only on node11; `.venv-label` is on both.
 
 ### Training server (node11)
