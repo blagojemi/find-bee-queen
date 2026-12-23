@@ -226,7 +226,7 @@ over speed when choosing a model.
 - Train: `~/start-node11.sh`, `~/bee-sync.sh push`, train on node11 over SSH, `~/bee-sync.sh pull`, shut node11 down.
 - **Label Studio** runs only in MicroK8s on node5 (no local copy), VPN only, sign-in through login-gw; KEDA starts it on the first request and stops it after 8 h idle: https://labelqueen.local.mbg-lab.com
   (scripts use its API token; chart `~/mbg-lab/node5-microk8s/charts/label-studio`, data in `tools/queen_detector/queen_data/label_studio`).
-- Edit code only on node5. `.venv`, `.venv-export` and `.venv-k80` exist only on node11; `.venv-label` is on both.
+- Edit code only on node5. `.venv`, `.venv-export` and `.venv-k80` exist only on node11.
 
 ### Training server (node11)
 node11 (from node5: `ssh root@192.168.1.11`) is
@@ -239,7 +239,7 @@ a Supermicro SuperServer 1028GR-TR: 2× Xeon E5-2680 v3 (**48 threads**), **125 
   (= `/usr/local/cuda`); pick one with `source <dir>/activate.sh`. No CUDA 12 (needs driver ≥525).
 - **Python venvs** in `tools/queen_detector/`: `.venv` (torch 2.7.1+cu118, Ultralytics,
   yt-dlp; training on the A4000), `.venv-export` (CPU torch, TFLite/LiteRT export),
-  `.venv-k80` (torch 1.12.1+cu113), `.venv-label` (Label Studio).
+  `.venv-k80` (torch 1.12.1+cu113).
 - **Use the cores**: CPU-bound work (video decoding, hashing) should run in parallel
   (`multiprocessing`, ~16 jobs): frame extraction went from ~1 h to 3 min.
 - **sudo** does not work from Claude's shell: write a script the user runs in their own terminal.
