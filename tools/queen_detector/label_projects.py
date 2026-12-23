@@ -1,6 +1,6 @@
 """Create the Label Studio projects for queen boxes and import video frames.
 
-Label Studio must be running (./label_studio.sh). Images are served from
+Uses Label Studio in MicroK8s on node5 (it starts on the first request). Images are served from
 queen_data/ through a Local Files storage, so nothing is copied or uploaded.
 
     .venv/bin/python label_projects.py
@@ -48,7 +48,7 @@ def token():
     for line in CREDS.read_text().splitlines():
         if line.startswith("LS_TOKEN="):
             return line.split("=", 1)[1]
-    raise SystemExit(f"No LS_TOKEN in {CREDS}; start ./label_studio.sh first")
+    raise SystemExit(f"No LS_TOKEN in {CREDS}")
 
 
 def main():

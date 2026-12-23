@@ -224,7 +224,7 @@ over speed when choosing a model.
 - **node5** (always on, 6 cores, 8 GB RAM, no GPU): main copy. Code, app builds, emulator, labelling and data.
 - **node11** (GPU, usually off): training and model export only. It is started and managed from node5.
 - Train: `~/start-node11.sh`, `~/bee-sync.sh push`, train on node11 over SSH, `~/bee-sync.sh pull`, shut node11 down.
-- **Label Studio** runs in MicroK8s on node5, VPN only, sign-in through Authelia: https://labelqueen.local.mbg-lab.com
+- **Label Studio** runs only in MicroK8s on node5 (no local copy), VPN only, sign-in through login-gw; KEDA starts it on the first request and stops it after 8 h idle: https://labelqueen.local.mbg-lab.com
   (scripts use its API token; chart `~/mbg-lab/node5-microk8s/charts/label-studio`, data in `tools/queen_detector/queen_data/label_studio`).
 - Edit code only on node5. `.venv`, `.venv-export` and `.venv-k80` exist only on node11; `.venv-label` is on both.
 
@@ -243,8 +243,8 @@ a Supermicro SuperServer 1028GR-TR: 2× Xeon E5-2680 v3 (**48 threads**), **125 
 - **Use the cores**: CPU-bound work (video decoding, hashing) should run in parallel
   (`multiprocessing`, ~16 jobs): frame extraction went from ~1 h to 3 min.
 - **sudo** does not work from Claude's shell: write a script the user runs in their own terminal.
-- **No display/browser** on the server: web UIs (Label Studio) bind to localhost and the user
-  opens them from the laptop through an SSH tunnel (`ssh -p 2211 -L 8080:localhost:8080 ...`).
+- **No display/browser** on the server: web UIs bind to localhost and the user opens them from
+  the laptop through an SSH tunnel. Label Studio runs only in MicroK8s (no local copy: one SQLite file).
 - Git identity comes from this repo's local config (`blagojemi <milicevic.blagoje@gmail.com>`);
   there is no global one on node11, so don't unset it.
 - Photos, videos and models stay on node5 and node11 (git-ignored under `tools/*/`), never uploaded.
